@@ -44,6 +44,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->unique(['tenant_id', 'user_id']);
+            $table->unique(['tenant_id', 'id']);
             $table->index(['user_id', 'is_active']);
         });
 
@@ -86,6 +87,7 @@ return new class extends Migration
             $table->foreign(['tenant_id', 'entity_id'])
                 ->references(['tenant_id', 'id'])->on('entities')->cascadeOnDelete();
             $table->unique(['entity_id', 'code']);
+            $table->unique(['tenant_id', 'id']);
             $table->index(['tenant_id', 'is_active']);
         });
 
@@ -98,6 +100,7 @@ return new class extends Migration
             $table->boolean('is_system')->default(false);
             $table->timestamps();
             $table->unique(['tenant_id', 'key']);
+            $table->unique(['tenant_id', 'id']);
         });
 
         Schema::create('permissions', function (Blueprint $table) {
@@ -116,21 +119,37 @@ return new class extends Migration
         });
 
         Schema::create('tenant_user_roles', function (Blueprint $table) {
-            $table->foreignUuid('tenant_user_id')->constrained('tenant_user')->cascadeOnDelete();
-            $table->foreignUuid('role_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('tenant_id');
+            $table->foreignUuid('tenant_user_id');
+            $table->foreignUuid('role_id');
+            // Constraint gabungan mencegah membership tenant A memakai role tenant B.
+            $table->foreign(['tenant_id', 'tenant_user_id'])
+                ->references(['tenant_id', 'id'])->on('tenant_user')->cascadeOnDelete();
+            $table->foreign(['tenant_id', 'role_id'])
+                ->references(['tenant_id', 'id'])->on('roles')->cascadeOnDelete();
             $table->primary(['tenant_user_id', 'role_id']);
         });
 
         // Scope organisasi opsional untuk membatasi user pada Entity atau Business Unit tertentu.
         Schema::create('tenant_user_entities', function (Blueprint $table) {
-            $table->foreignUuid('tenant_user_id')->constrained('tenant_user')->cascadeOnDelete();
-            $table->foreignUuid('entity_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('tenant_id');
+            $table->foreignUuid('tenant_user_id');
+            $table->foreignUuid('entity_id');
+            $table->foreign(['tenant_id', 'tenant_user_id'])
+                ->references(['tenant_id', 'id'])->on('tenant_user')->cascadeOnDelete();
+            $table->foreign(['tenant_id', 'entity_id'])
+                ->references(['tenant_id', 'id'])->on('entities')->cascadeOnDelete();
             $table->primary(['tenant_user_id', 'entity_id']);
         });
 
         Schema::create('tenant_user_business_units', function (Blueprint $table) {
-            $table->foreignUuid('tenant_user_id')->constrained('tenant_user')->cascadeOnDelete();
-            $table->foreignUuid('business_unit_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('tenant_id');
+            $table->foreignUuid('tenant_user_id');
+            $table->foreignUuid('business_unit_id');
+            $table->foreign(['tenant_id', 'tenant_user_id'])
+                ->references(['tenant_id', 'id'])->on('tenant_user')->cascadeOnDelete();
+            $table->foreign(['tenant_id', 'business_unit_id'])
+                ->references(['tenant_id', 'id'])->on('business_units')->cascadeOnDelete();
             $table->primary(['tenant_user_id', 'business_unit_id']);
         });
 
