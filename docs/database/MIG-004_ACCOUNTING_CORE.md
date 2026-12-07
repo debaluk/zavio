@@ -91,3 +91,12 @@ Konsekuensi operasional:
 - Account Period Balance tetap merupakan cache yang dapat dibangun ulang, tetapi penghapusannya harus eksplisit sebelum periode dapat dihapus.
 
 Semua perubahan di atas merupakan definisi source migration sebelum migrasi dijalankan. Belum ada perubahan database runtime.
+
+
+## Catatan audit statis sebelum eksekusi
+
+Audit statis AUD-012 mempertahankan FK `group_accounts.tenant_id` dengan cascade karena Group COA dimiliki Tenant. Keputusan ini tidak mengubah proteksi histori Entity yang menggunakan RESTRICT. Penghapusan Tenant harus tunduk pada kebijakan retensi Tenant tersendiri.
+
+Audit juga menegaskan bahwa pencegahan overlap tanggal efektif pada `group_account_mappings` dan pencegahan siklus hierarki akun merupakan tanggung jawab service, bukan constraint yang sudah disediakan oleh migration. Keduanya belum boleh dianggap selesai sebelum service dan test terkait tersedia.
+
+MIG-004 belum dijalankan. Pemeriksaan source tidak menggantikan validasi PostgreSQL.

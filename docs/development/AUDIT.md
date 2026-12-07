@@ -863,3 +863,33 @@ Pemeriksaan source juga menemukan pola urutan serupa pada self-referencing FK ta
 3. Verifikasi kegagalan MIG-004 tidak meninggalkan tabel parsial sebelum retry.
 4. Jalankan migration ulang setelah verifikasi.
 5. Jalankan test suite dan validasi PostgreSQL.
+
+
+## AUD-012 — Audit Statis Finalisasi Accounting Core sebelum MIG-004
+
+- **Tanggal:** 2026-12-07
+- **Area:** Accounting Core / Database Integrity / Consolidation
+- **Branch:** `main`
+- **Status:** Source review selesai; validasi PostgreSQL belum dilakukan.
+
+### Ruang lingkup
+Pemeriksaan ulang MIG-004 terhadap MIG-001 sampai MIG-003, spesifikasi fisik Tahap 3, migration note MIG-004, serta keputusan penghapusan yang telah dicatat pada AUD-009 sampai AUD-011.
+
+### Hasil pemeriksaan
+1. Composite FK Tenant + Entity pada COA, journal, periode, Business Unit, dan mapping mengikuti struktur organisasi yang telah tersedia.
+2. `journal_reversals.created_by` wajib diisi dan menggunakan `ON DELETE RESTRICT`, sesuai spesifikasi fisik. Tidak perlu diubah menjadi nullable.
+3. `group_accounts` adalah COA konsolidasi yang dimiliki Tenant, bukan Entity. FK tenant cascade dipertahankan sebagai perilaku data milik Tenant. Ini berbeda dari relasi histori Entity yang telah diputuskan menggunakan RESTRICT. Kebijakan penghapusan Tenant dan retensi seluruh data Tenant tetap perlu ditetapkan secara eksplisit sebelum menyediakan operasi penghapusan Tenant.
+4. Relasi histori yang ditetapkan pada AUD-009/LOG-025 tetap menggunakan RESTRICT.
+5. Constraint rentang tanggal hanya memastikan `effective_to` tidak lebih awal dari `effective_from`. Pencegahan rentang mapping yang tumpang tindih untuk akun yang sama tetap merupakan validasi service sesuai spesifikasi.
+6. Constraint parent account mencegah akun menjadi parent dirinya sendiri. Pencegahan siklus hierarki lebih dari satu tingkat tetap merupakan tanggung jawab service sesuai spesifikasi.
+7. Tidak ada perubahan source migration yang dilakukan karena tidak ditemukan cacat schema yang cukup kuat untuk membenarkan perubahan kebijakan FK pada review ini.
+
+### Risiko dan tindak lanjut
+- Jangan menyatakan validasi overlap mapping atau siklus hierarki telah tersedia sebelum service dan test terkait dibuat.
+- Jalankan `php artisan migrate --pretend` dan verifikasi SQL PostgreSQL sebelum migration aktual.
+- Jalankan migration dan test pada PostgreSQL test database untuk memvalidasi composite FK, CHECK constraints, urutan constraint, serta rollback.
+- Verifikasi kembali `php artisan migrate:status` dan tabel hasil percobaan sebelumnya sebelum retry.
+- MIG-004 tetap Pending sampai pengguna menyetujui eksekusi.
+
+### Kesimpulan
+MIG-004 tidak diubah pada audit statis ini. Perubahan `CASCADE` pada `group_accounts.tenant_id` tidak dilakukan secara otomatis karena Group COA dimiliki Tenant dan keputusan penghapusan Tenant merupakan kebijakan berbeda dari proteksi histori Entity. Validasi runtime PostgreSQL masih menjadi gerbang sebelum migration dinyatakan siap.

@@ -541,37 +541,6 @@ Constraint database spesifik PostgreSQL ditambahkan saat migration berjalan pada
 - **Area:** Accounting Core
 - **Jenis:** Feature / Database / Models / Services / Tests / Documentation
 - **Branch:** `main`
-- **Status:** Source committed; migration dan test execution menunggu validasi development.
-
-**Perubahan**
-1. Menambahkan migration MIG-004 untuk delapan tabel: accounts, account_mappings, journal_entries, journal_lines, journal_reversals, account_period_balances, group_accounts, group_account_mappings.
-2. Menambahkan delapan model Eloquent dan relasi.
-3. Menambahkan `JournalPostingService` dengan transaksi, locking, validasi akses Entity, periode, tanggal, akun, BU, dan keseimbangan jurnal.
-4. Menambahkan `JournalReversalService` yang membentuk jurnal pembalik baru dan menandai jurnal asal reversed.
-5. Menambahkan proteksi model agar jurnal posted/reversed tidak dapat diubah melalui Eloquent.
-6. Menambahkan `AccountingCoreTest` untuk aturan posting, scope Entity, immutability, dan reversal.
-7. Menambahkan spesifikasi fisik Tahap 3, dokumentasi MIG-004, dan AUD-007.
-
-**Validasi**
-- Assistant tidak menjalankan migration.
-- Assistant tidak menjalankan test.
-- Tidak ada perubahan database runtime.
-- Validasi PostgreSQL untuk CHECK, composite FK, dan concurrency masih diperlukan.
-
-**Referensi**
-- Specification: `docs/database/STAGE_3_ACCOUNTING_CORE_v1.0.md`.
-- Migration note: `docs/database/MIG-004_ACCOUNTING_CORE.md`.
-- Audit: AUD-007.
-
-
----
-
-### LOG-022 — Implementasi Database Accounting Core Tahap 3
-
-- **Tanggal:** 2026-12-07
-- **Area:** Accounting Core
-- **Jenis:** Feature / Database / Models / Services / Tests / Documentation
-- **Branch:** `main`
 - **Status:** Source committed; CI validation in progress. Migration belum dijalankan.
 
 **Perubahan**
@@ -700,8 +669,6 @@ MIG-002 berhasil. MIG-003 gagal dan MIG-004 belum dijalankan. Kondisi tabel hasi
 
 ### LOG-027 — Perbaikan Urutan Composite Key MIG-004
 
-### LOG-027 — Perbaikan Urutan Composite Key MIG-004
-
 - **Tanggal:** 2026-12-07
 - **Area:** Database / Accounting Core / PostgreSQL
 - **Jenis:** Bug Fix / Migration
@@ -718,3 +685,37 @@ Unique composite keys pada kedua tabel dipindahkan sebelum deklarasi self-refere
 MIG-003 berhasil pada percobaan kedua. MIG-004 gagal dan belum tercatat berhasil. Kondisi tabel hasil percobaan perlu diverifikasi sebelum retry. Tidak ada rollback atau eksekusi migration yang dilakukan oleh assistant.
 
 **Referensi:** AUD-011; MIG-004.
+
+
+---
+
+### LOG-028 — Audit Statis Finalisasi Accounting Core sebelum MIG-004
+
+- **Tanggal:** 2026-12-07
+- **Area:** Accounting Core / Database Integrity / Consolidation
+- **Jenis:** Audit / Documentation / Development Control
+- **Branch:** `main`
+- **Status:** Audit source selesai; tidak ada perubahan schema yang diperlukan dari temuan statis ini. Validasi PostgreSQL tetap menunggu pengguna.
+
+**Ringkasan**
+Melakukan pemeriksaan ulang MIG-004 bersama MIG-001 sampai MIG-003, spesifikasi fisik Tahap 3, catatan MIG-004, dan riwayat audit sebelum migration dijalankan.
+
+**Hasil pemeriksaan**
+1. Composite foreign key Tenant + Entity untuk COA, journal, periode, Business Unit, dan mapping konsisten dengan struktur organisasi yang telah dibuat.
+2. `journal_reversals.created_by` bersifat wajib dan menggunakan `RESTRICT`, sesuai spesifikasi; tidak diubah menjadi nullable.
+3. `group_accounts` merupakan COA konsolidasi milik Tenant. Relasi tenant cascade dipertahankan sebagai perilaku penghapusan data milik Tenant, bukan sebagai penghapusan histori Entity. Kebijakan penghapusan Tenant secara keseluruhan tetap harus mengikuti kebijakan retensi Tenant.
+4. Relasi histori yang sudah ditetapkan pada LOG-025 tetap menggunakan `RESTRICT`.
+5. Validasi rentang efektif `group_account_mappings` agar tidak tumpang tindih dan pencegahan siklus hierarki akun merupakan validasi service; keduanya belum boleh dianggap selesai hanya karena constraint migration tersedia.
+6. Tidak ditemukan alasan untuk mengubah migration MIG-004 hanya berdasarkan temuan statis yang diperiksa.
+
+**Batas validasi**
+- Pemeriksaan ini bersifat source review; bukan bukti migration berhasil pada PostgreSQL.
+- PostgreSQL composite FK, CHECK constraints, rollback, serta perilaku penghapusan tetap harus diuji pada database development/test.
+- MIG-004 tidak dijalankan dan database runtime tidak diubah.
+
+**Referensi**
+- Migration: `2026_12_07_000004_create_accounting_core_tables.php`.
+- Specification: `docs/database/STAGE_3_ACCOUNTING_CORE_v1.0.md`.
+- Migration note: `docs/database/MIG-004_ACCOUNTING_CORE.md`.
+- Audit: AUD-012.
+- Git commit: commit yang memuat entri LOG-028 ini.
