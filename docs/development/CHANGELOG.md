@@ -424,3 +424,33 @@ Mendokumentasikan target database ZAVIO per domain, membedakan 19 tabel fondasi 
 **Referensi**
 - `docs/database/STAGE_1_ORGANIZATION_CONFIGURATION_v1.0.md`.
 - Tidak ada migration atau perubahan database.
+
+
+---
+
+### LOG-018 — Implementasi Organization Configuration Tahap 1
+
+- **Tanggal:** 2026-12-07
+- **Area:** Organization, Fiscal Calendar, Document Numbering
+- **Jenis:** Feature / Database / Models / Tests / Documentation
+- **Branch:** `main`
+- **Status:** Source committed; migration dan test execution menunggu validasi pengguna pada development.
+
+**Perubahan**
+1. Menambahkan migration `2026_12_07_000002_create_organization_configuration_tables` untuk tujuh tabel: warehouses, entity_settings, business_unit_settings, fiscal_years, accounting_periods, numbering_profiles, document_sequences.
+2. Menambahkan unique key komposit pada `business_units` untuk menjaga konsistensi Tenant + Entity + BU.
+3. Menambahkan tujuh Eloquent model dan relasi pada Entity serta BusinessUnit.
+4. Menambahkan `DocumentNumberGenerator` dengan transaksi, upsert, row lock, reset never/yearly/monthly, dan token format terdokumentasi.
+5. Menambahkan `OrganizationConfigurationTest` untuk integritas FK, JSON settings, fiscal period, dan generator nomor.
+6. Menambahkan dokumentasi MIG-002 dan AUD-005.
+
+**Validasi**
+- Assistant tidak menjalankan migration.
+- Assistant tidak menjalankan test.
+- Tidak ada perubahan database runtime yang dilakukan.
+- Pengujian concurrency counter pada PostgreSQL masih diperlukan.
+
+**Referensi**
+- Spesifikasi: `docs/database/STAGE_1_ORGANIZATION_CONFIGURATION_v1.0.md`.
+- Migration: `docs/database/MIG-002_ORGANIZATION_CONFIGURATION.md`.
+- Audit: AUD-005.
