@@ -1,14 +1,14 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\Entity;
-use App\\Models\\Permission;
-use App\\Models\\Role;
-use App\\Models\\Tenant;
-use App\\Models\\TenantUser;
-use App\\Models\\User;
-use Illuminate\\Database\\Seeder;
+use App\Models\Entity;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\Tenant;
+use App\Models\TenantUser;
+use App\Models\User;
+use Illuminate\Database\Seeder;
 use RuntimeException;
 
 class DemoTenantAdminSeeder extends Seeder

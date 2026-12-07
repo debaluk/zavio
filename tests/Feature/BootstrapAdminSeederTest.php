@@ -1,15 +1,15 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Permission;
-use App\\Models\\Tenant;
-use App\\Models\\TenantUser;
-use App\\Models\\User;
-use Database\\Seeders\\DemoTenantAdminSeeder;
-use Database\\Seeders\\PlatformAdminSeeder;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\Permission;
+use App\Models\Tenant;
+use App\Models\TenantUser;
+use App\Models\User;
+use Database\Seeders\DemoTenantAdminSeeder;
+use Database\Seeders\PlatformAdminSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class BootstrapAdminSeederTest extends TestCase
 {
