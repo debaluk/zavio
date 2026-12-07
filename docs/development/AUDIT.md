@@ -787,3 +787,37 @@ Penghapusan fisik Entity tidak lagi dapat menghapus secara berantai tahun buku, 
 ## Catatan batas
 
 Temuan ini hanya mengubah foreign key langsung dari data periode dan Accounting Core ke Entity. Kebijakan penghapusan kategori master data tidak diubah dalam pekerjaan ini dan perlu keputusan tersendiri bila akan ditangani.
+
+## AUD-009 — Audit Penghapusan Berantai pada Fiscal Calendar dan Accounting Core
+
+- **Tanggal:** 2026-12-07
+- **Area:** Database Integrity / Fiscal Calendar / Accounting Core / Consolidation
+- **Branch:** `main`
+- **Status:** Source migration dan dokumentasi diperbarui; validasi PostgreSQL dan test lanjutan menunggu.
+
+### Temuan
+
+Review terhadap MIG-002 dan MIG-004 menemukan beberapa relasi `CASCADE` yang berpotensi menghapus data histori atau jejak akuntansi ketika record induk dihapus:
+1. Accounting Period → Fiscal Year.
+2. Journal Line → Journal Entry.
+3. Journal Reversal → Journal Entry (kedua arah relasi).
+4. Account Period Balance → Accounting Period.
+5. Group Account Mapping → Account Entity.
+
+### Keputusan dan perbaikan
+
+Kelima relasi di atas diubah menjadi `ON DELETE RESTRICT`. Penghapusan record induk ditolak selama detail atau referensi histori masih ada. Penghapusan draft/cache yang memang diperbolehkan harus dilakukan eksplisit melalui service yang memvalidasi status dan dependensi.
+
+### Batas keputusan
+
+- Cascade pada konfigurasi non-akuntansi dan master data yang tidak termasuk temuan ini tidak diubah.
+- Jurnal posted/reversed tetap dikoreksi melalui reversal atau jurnal penyesuaian, bukan penghapusan.
+- Entity yang sudah memiliki histori periode/akuntansi dinonaktifkan, bukan dihapus.
+- Ini adalah penguatan constraint source sebelum MIG-002 dan MIG-004 dijalankan; database development pengguna belum berubah.
+
+### Validasi yang diperlukan
+
+1. Jalankan ulang `php artisan test` setelah pull.
+2. Jalankan `php artisan migrate --pretend` pada koneksi PostgreSQL development dan periksa seluruh FK yang berubah.
+3. Validasi di PostgreSQL test database bahwa penghapusan Fiscal Year, Accounting Period, Journal Entry, Account, dan Entity ditolak ketika masih memiliki dependensi terkait.
+4. Jangan jalankan migrasi aktual sebelum hasil review dan persetujuan eksekusi.
