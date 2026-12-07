@@ -70,6 +70,44 @@ class OrganizationManagementTest extends TestCase
         $this->assertDatabaseMissing('business_units', ['code' => 'UNIT-X']);
     }
 
+
+    public function test_business_unit_only_membership_can_see_assigned_unit_without_entity_scope(): void
+    {
+        $user = User::factory()->create();
+        $tenant = Tenant::create(['name' => 'Tenant BU', 'slug' => 'tenant-bu', 'status' => 'active']);
+        $role = $this->grantOrganizationPermissions($user, $tenant);
+        $membership = TenantUser::where('tenant_id', $tenant->id)->where('user_id', $user->id)->firstOrFail();
+
+        $entity = Entity::create(['tenant_id' => $tenant->id, 'code' => 'ENTITY-PARENT', 'name' => 'Entity Parent']);
+        $type = BusinessType::create(['code' => 'CLINIC', 'name' => 'Klinik', 'is_active' => true]);
+        $assignedUnit = \\App\\Models\\BusinessUnit::create([
+            'tenant_id' => $tenant->id,
+            'entity_id' => $entity->id,
+            'business_type_id' => $type->id,
+            'code' => 'UNIT-ASSIGNED',
+            'name' => 'Unit Assigned',
+        ]);
+        \\App\\Models\\BusinessUnit::create([
+            'tenant_id' => $tenant->id,
+            'entity_id' => $entity->id,
+            'business_type_id' => $type->id,
+            'code' => 'UNIT-SIBLING',
+            'name' => 'Unit Sibling',
+        ]);
+
+        $role->permissions()->detach(Permission::where('key', 'organization.scope.tenant')->firstOrFail()->id);
+        $membership->businessUnits()->attach($assignedUnit->id, ['tenant_id' => $tenant->id]);
+
+        $response = $this->actingAs($user)->withSession(['active_tenant_id' => $tenant->id])
+            ->get('/app/organisasi')->assertOk();
+
+        $response->assertSee('UNIT-ASSIGNED')
+            ->assertSee('Unit Assigned')
+            ->assertSee('ENTITY-PARENT')
+            ->assertDontSee('UNIT-SIBLING')
+            ->assertSee('Penambahan Business Unit memerlukan akses ke Entity induk.');
+    }
+
     private function grantOrganizationPermissions(User $user, Tenant $tenant): Role
     {
         $membership = TenantUser::create([
