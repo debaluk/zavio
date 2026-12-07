@@ -246,10 +246,86 @@ Review ini bersifat statis. Migration belum dijalankan pada database development
 - **Tanggal:** 2026-12-07
 - **Status:** Disetujui
 - **Keputusan:** Menggunakan aturan **Allow-Union** untuk permission dari beberapa Role dalam satu Membership Tenant.
-1. Permission dianggap terpenuhi apabila minimal satu Role aktif yang terpasang pada Membership memberikan permission tersebut.
+1. Permission dianggap terpenuhi apabila minimal satu Role yang terpasang pada Membership aktif memberikan permission tersebut. Model Role saat ini belum memiliki flag status aktif/nonaktif.
 2. Tidak ada mekanisme deny atau prioritas antar-Role pada baseline ini.
 3. Allow-Union hanya berlaku untuk permission; aturan ini tidak memberikan atau memperluas Organization Scope.
 4. Pemeriksaan Entity/Business Unit tetap wajib dilakukan secara terpisah dengan prinsip Default-Deny.
 5. Akses tenant-wide tetap harus diberikan secara eksplisit dan tidak boleh disimpulkan dari scope kosong.
 
 Keputusan ini menjadi standar penggabungan Permission ZAVIO dan dasar implementasi authorization berikutnya.
+
+
+## Rancangan Authorization — Tenant-Wide Access dan Pewarisan Organization Scope
+
+- **Tanggal:** 2026-12-07
+- **Status:** Usulan desain untuk persetujuan; belum menjadi implementasi.
+- **Dasar:** Keputusan Default-Deny (AUD-002) dan Allow-Union (AUD-003).
+
+### A. Prinsip pemisahan
+
+1. **Permission** menentukan tindakan yang boleh dilakukan.
+2. **Organization Scope** menentukan Entity dan Business Unit yang boleh dijangkau.
+3. **Tenant-Wide Access** adalah kewenangan eksplisit untuk menjangkau seluruh organisasi dalam satu Tenant.
+4. Permission biasa tidak otomatis memberikan scope organisasi.
+5. Scope kosong tidak pernah berarti akses penuh.
+
+### B. Representasi Tenant-Wide Access
+
+Usulan menggunakan permission khusus pada katalog global:
+- Key: `organization.scope.tenant`
+- Nama: Akses Seluruh Organisasi dalam Tenant
+- Fungsi: memberi Membership akses scope seluruh Entity dan Business Unit pada Tenant tersebut.
+- Penempatan: diberikan melalui Role Tenant yang ditetapkan secara khusus dan hanya dapat dikelola oleh administrator Tenant yang memang memiliki kewenangan mengelola akses.
+- Pengamanan: pemberian/pencabutan permission ini harus tercatat dalam audit trail; tidak boleh menjadi permission bawaan Role umum.
+
+Permission tenant-wide ini hanya memperluas cakupan organisasi. Ia tidak menggantikan permission tindakan seperti `organization.view` atau `organization.manage`. User tetap harus memiliki permission tindakan yang sesuai.
+
+### C. Pewarisan Entity ke Business Unit
+
+Usulan aturan scope pada satu Membership:
+1. Assignment Entity memberikan akses ke Entity tersebut dan seluruh Business Unit di bawahnya, termasuk Business Unit yang dibuat kemudian.
+2. Assignment Business Unit memberikan akses hanya ke Business Unit yang ditetapkan; tidak memberikan akses ke Business Unit saudara.
+3. Assignment Entity dan Business Unit digabungkan dengan union.
+4. Akses tenant-wide memberikan scope seluruh Entity dan Business Unit Tenant.
+5. Jika tidak ada tenant-wide permission dan tidak ada assignment Entity maupun Business Unit, hasilnya tidak ada akses.
+
+### D. Batas data tingkat Entity
+
+Karena data tertentu seperti COA berada pada tingkat Entity dan digunakan bersama oleh Business Unit:
+- Akses ke data/master tingkat Entity mensyaratkan assignment Entity atau tenant-wide access.
+- Assignment Business Unit saja memberikan akses pada data operasional yang secara eksplisit terikat pada Business Unit tersebut.
+- Referensi identitas Entity yang diperlukan untuk menampilkan konteks Business Unit dapat ditampilkan secara terbatas; hal ini tidak boleh membuka data Entity lain atau data keuangan tingkat Entity.
+
+### E. Lokasi penyimpanan scope
+
+Scope tetap melekat pada Membership Tenant melalui tabel yang sudah tersedia:
+- `tenant_user_entities`
+- `tenant_user_business_units`
+
+Role tetap menjadi pemberi Permission. Scope tidak disimpan per Role pada baseline ini agar kombinasi beberapa Role tidak menghasilkan perilaku scope yang membingungkan. Semua Role dalam Membership yang sama menggunakan scope organisasi Membership tersebut.
+
+### F. Urutan evaluasi akses
+
+1. Pastikan user aktif.
+2. Pastikan Membership Tenant aktif dan konteks Tenant valid.
+3. Pastikan Permission tindakan terpenuhi dengan aturan Allow-Union.
+4. Tentukan Organization Scope: tenant-wide permission, assignment Entity, dan/atau assignment Business Unit.
+5. Batasi query data dan validasi objek pada scope hasil evaluasi.
+6. Tolak akses jika tidak ada scope yang cocok.
+
+### G. Catatan implementasi dan risiko
+
+- Query list, detail, export, pencarian, relasi, dan operasi tulis harus memakai scope yang sama.
+- Validasi berdasarkan UUID saja tidak cukup; objek target harus diverifikasi berada dalam scope Membership.
+- Penambahan Business Unit baru otomatis ikut scope jika Entity induknya sudah ditetapkan.
+- Permission tenant-wide sangat sensitif karena Allow-Union berarti satu Role yang memuat permission tersebut cukup untuk membuka seluruh scope Tenant.
+- Model Role saat ini belum memiliki flag `is_active`; istilah Allow-Union untuk baseline berarti union atas Role yang terpasang pada Membership aktif. Status Role terpisah belum tersedia.
+- Status aktif/nonaktif Entity dan Business Unit merupakan kontrol operasional terpisah dari hak scope.
+
+### H. Hal yang perlu disetujui
+
+1. Apakah permission khusus `organization.scope.tenant` diterima sebagai mekanisme Tenant-Wide Access?
+2. Apakah assignment Entity otomatis mencakup seluruh Business Unit di bawahnya, termasuk unit yang dibuat kemudian?
+3. Apakah assignment Business Unit saja dibatasi pada transaksi operasional unit dan tidak memberikan akses ke COA/data keuangan tingkat Entity?
+
+Belum ada perubahan migration, model, middleware, controller, atau test sebagai bagian dari rancangan ini.
