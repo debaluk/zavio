@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BusinessType;
 use App\Models\BusinessUnit;
 use App\Models\Entity;
+use App\Support\Authorization\OrganizationAccess;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -12,19 +13,20 @@ use Illuminate\Validation\Rule;
 
 class OrganizationController extends Controller
 {
-    public function index(TenantContext $context)
+    public function index(TenantContext $context, OrganizationAccess $access, Request $request)
     {
         $tenant = $context->tenant();
 
         return view('organization.index', [
             'tenant' => $tenant,
-            'entities' => $tenant->entities()->with('businessUnits.businessType')->orderBy('name')->get(),
+            'entities' => $access->entitiesQuery($request->user())->with('businessUnits.businessType')->orderBy('name')->get(),
             'businessTypes' => BusinessType::where('is_active', true)->orderBy('name')->get(),
         ]);
     }
 
-    public function updateTenant(Request $request, TenantContext $context)
+    public function updateTenant(Request $request, TenantContext $context, OrganizationAccess $access)
     {
+        abort_unless($access->hasTenantWideAccess($request->user()), 404);
         $tenant = $context->tenant();
         $request->merge(['name' => trim($request->input('name'))]);
         $data = $request->validate([
@@ -43,8 +45,9 @@ class OrganizationController extends Controller
         return back()->with('status', 'Identitas organisasi berhasil diperbarui.');
     }
 
-    public function storeEntity(Request $request, TenantContext $context)
+    public function storeEntity(Request $request, TenantContext $context, OrganizationAccess $access)
     {
+        abort_unless($access->hasTenantWideAccess($request->user()), 404);
         $tenant = $context->tenant();
         $request->merge(['code' => strtoupper(trim((string) $request->input('code')))]);
         $data = $request->validate([
@@ -73,7 +76,7 @@ class OrganizationController extends Controller
         return back()->with('status', 'Entity berhasil ditambahkan.');
     }
 
-    public function storeBusinessUnit(Request $request, TenantContext $context)
+    public function storeBusinessUnit(Request $request, TenantContext $context, OrganizationAccess $access)
     {
         $tenant = $context->tenant();
         $request->merge(['code' => strtoupper(trim((string) $request->input('code')))]);
@@ -85,6 +88,9 @@ class OrganizationController extends Controller
             'address' => ['nullable', 'string', 'max:2000'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        // Entity tujuan harus berada dalam scope Membership pengguna.
+        $access->entitiesQuery($request->user())->whereKey($data['entity_id'])->firstOrFail();
 
         $unit = BusinessUnit::create([
             'tenant_id' => $tenant->id,
