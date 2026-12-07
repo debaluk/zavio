@@ -63,7 +63,7 @@ class DatabaseSeeder extends Seeder
             );
 
             $role->permissions()->sync(Permission::pluck('id')->all());
-            $membership->roles()->syncWithoutDetaching([$role->id]);
+            $membership->roles()->syncWithoutDetaching([$role->id => ['tenant_id' => $tenant->id]]);
         }
     }
 }
