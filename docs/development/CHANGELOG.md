@@ -336,3 +336,11 @@ Memperbaiki escaping backslash yang tidak valid pada namespace dan import statem
 - Memperbaiki relasi `TenantUser::roles()` agar filter `tenant_id` diterapkan pada instance Membership, bukan saat Eloquent membangun relasi kosong melalui `whereHas()`.
 - Tujuan: memastikan pemeriksaan permission tenant-wide membaca Role yang benar-benar terpasang pada Membership aktif.
 - Validasi test dijalankan oleh pengguna setelah menarik perubahan.
+
+
+## LOG-014 — Integrasi Scope pada OrganizationController
+- Daftar Entity pada halaman organisasi kini menggunakan `OrganizationAccess::entitiesQuery()` agar hanya menampilkan Entity dalam scope Membership.
+- Perubahan identitas Tenant dan pembuatan Entity mensyaratkan akses scope tenant-wide, terpisah dari permission tindakan `organization.manage`.
+- Pembuatan Business Unit memvalidasi Entity tujuan melalui query scope pengguna, bukan hanya berdasarkan Tenant.
+- Menambahkan pengujian bahwa Business Unit tidak dapat dibuat pada Entity di luar scope Membership.
+- Validasi test menunggu dijalankan pada environment pengembangan.
