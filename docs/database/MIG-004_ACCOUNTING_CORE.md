@@ -72,3 +72,22 @@ Foreign key langsung dari tabel berikut ke `entities` menggunakan `ON DELETE RES
 Dengan demikian Entity tidak dapat dihapus secara fisik selama masih memiliki COA, mapping akun, atau jurnal. Data transaksi dan akuntansi dipertahankan; Entity yang tidak digunakan harus dinonaktifkan, bukan dihapus.
 
 Perubahan ini disetujui sebelum MIG-004 dijalankan pada database development.
+
+## Kebijakan penghapusan histori akuntansi
+
+Foreign key yang menyimpan histori atau referensi akuntansi menggunakan `ON DELETE RESTRICT`:
+
+- `journal_lines → journal_entries`: header jurnal tidak dapat dihapus selama detail masih ada.
+- `journal_reversals → journal_entries`: jurnal asal maupun jurnal pembalik tidak dapat dihapus selama relasi reversal tercatat.
+- `account_period_balances → accounting_periods`: periode tidak dapat dihapus selama saldo periode masih tersimpan.
+- `group_account_mappings → accounts`: akun Entity tidak dapat dihapus selama masih memiliki mapping konsolidasi.
+- `journal_entries → accounting_periods`: periode tidak dapat dihapus selama masih direferensikan jurnal.
+- `accounting_periods → fiscal_years` (MIG-002): tahun buku tidak dapat dihapus selama masih memiliki periode.
+
+Konsekuensi operasional:
+- Jurnal posted/reversed tidak boleh dihapus; koreksi dilakukan melalui reversal atau jurnal penyesuaian.
+- FK database menjadi lapisan perlindungan tambahan terhadap penghapusan langsung, termasuk ketika Eloquent model events dilewati.
+- Penghapusan draft, saldo cache, atau konfigurasi yang memang boleh dibersihkan harus dilakukan melalui proses/service eksplisit yang memeriksa status dan dependensi terlebih dahulu. Tidak boleh mengandalkan cascade untuk menghapus histori.
+- Account Period Balance tetap merupakan cache yang dapat dibangun ulang, tetapi penghapusannya harus eksplisit sebelum periode dapat dihapus.
+
+Semua perubahan di atas merupakan definisi source migration sebelum migrasi dijalankan. Belum ada perubahan database runtime.
