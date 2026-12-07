@@ -14,4 +14,7 @@ class Entity extends Model
 
     public function tenant() { return $this->belongsTo(Tenant::class); }
     public function businessUnits() { return $this->hasMany(BusinessUnit::class); }
+    public function settings() { return $this->hasMany(EntitySetting::class); }
+    public function fiscalYears() { return $this->hasMany(FiscalYear::class); }
+    public function numberingProfiles() { return $this->hasMany(NumberingProfile::class); }
 }
