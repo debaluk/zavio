@@ -821,3 +821,22 @@ Kelima relasi di atas diubah menjadi `ON DELETE RESTRICT`. Penghapusan record in
 2. Jalankan `php artisan migrate --pretend` pada koneksi PostgreSQL development dan periksa seluruh FK yang berubah.
 3. Validasi di PostgreSQL test database bahwa penghapusan Fiscal Year, Accounting Period, Journal Entry, Account, dan Entity ditolak ketika masih memiliki dependensi terkait.
 4. Jangan jalankan migrasi aktual sebelum hasil review dan persetujuan eksekusi.
+
+## AUD-010 — PostgreSQL Self-Referencing Foreign Key pada Item Categories
+
+- **Tanggal:** 2026-12-07
+- **Area:** Master Data / PostgreSQL Schema Integrity
+- **Status:** Source diperbaiki; menunggu validasi ulang pada PostgreSQL development.
+
+### Temuan
+MIG-003 gagal saat menambahkan foreign key self-reference `item_categories(tenant_id, parent_id)` yang mereferensikan `item_categories(tenant_id, id)`. Unique constraint komposit `(tenant_id, id)` dibuat setelah foreign key, sehingga PostgreSQL menolak constraint karena referenced key belum unique pada saat FK dibuat.
+
+### Perbaikan
+Urutan deklarasi diubah: unique `(tenant_id, id)` dan `(tenant_id, code)` dibuat sebelum self-referencing FK. Tidak ada perubahan pada bentuk relasi, tenant isolation, atau kebijakan cascade kategori.
+
+### Tindak lanjut
+1. Pull source terbaru dari `main`.
+2. Periksa `php artisan migrate:status` dan pastikan MIG-003 masih Pending.
+3. Pastikan tabel MIG-003 tidak tertinggal dari percobaan gagal; PostgreSQL migration transaction semestinya me-rollback DDL migration, tetapi kondisi aktual tetap diverifikasi.
+4. Jalankan ulang migrasi hanya setelah status dan struktur terverifikasi.
+5. Jalankan test suite dan validasi PostgreSQL.
