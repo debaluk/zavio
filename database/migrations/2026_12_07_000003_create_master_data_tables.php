@@ -148,7 +148,11 @@ return new class extends Migration
         // PostgreSQL is the production target. Keep equivalent DB checks there;
         // SQLite feature tests still validate these rules at the application layer.
         if (DB::getDriverName() === 'pgsql') {
-            DB::statement('ALTER TABLE units_of_measure ADD CONSTRAINT units_of_measure_decimal_places_check CHECK (decimal_places BETWEEN 0 AND 6)');
+            DB::statement("ALTER TABLE units_of_measure ADD CONSTRAINT units_of_measure_decimal_places_check CHECK (decimal_places BETWEEN 0 AND 6)");
+            DB::statement("ALTER TABLE item_categories ADD CONSTRAINT item_categories_type_check CHECK (item_type IN ('inventory', 'service', 'non_stock'))");
+            DB::statement("ALTER TABLE items ADD CONSTRAINT items_type_check CHECK (item_type IN ('inventory', 'service', 'non_stock'))");
+            DB::statement("ALTER TABLE payment_methods ADD CONSTRAINT payment_methods_type_check CHECK (method_type IN ('cash', 'bank', 'transfer', 'card', 'other'))");
+            DB::statement("ALTER TABLE tax_codes ADD CONSTRAINT tax_codes_type_check CHECK (tax_type IN ('VAT', 'withholding', 'other'))");
             DB::statement('ALTER TABLE item_uom_conversions ADD CONSTRAINT item_uom_conversions_factor_check CHECK (conversion_factor > 0)');
             DB::statement('ALTER TABLE tax_codes ADD CONSTRAINT tax_codes_rate_check CHECK (rate >= 0 AND rate <= 100)');
             DB::statement('ALTER TABLE tax_codes ADD CONSTRAINT tax_codes_effective_dates_check CHECK (effective_to IS NULL OR effective_to >= effective_from)');
