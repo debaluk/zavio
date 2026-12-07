@@ -107,3 +107,28 @@ Melakukan review statis terhadap model, migration, relasi organisasi, dan contro
 - Testing: validasi database belum dilakukan karena migration belum dijalankan.
 - Audit document commit: `9a9074a`.
 - Git branch: `main`.
+
+
+---
+
+### LOG-005 — Keputusan Default-Deny untuk Organization Scope
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.3
+- **Area:** Authorization, Entity Scope, Business Unit Scope
+- **Jenis:** Architecture Decision / Documentation
+- **Branch:** `main`
+- **Status:** Decision approved; implementation pending.
+
+**Keputusan**
+1. Membership Tenant tidak otomatis memberikan akses ke seluruh Entity atau Business Unit.
+2. Scope Entity/Business Unit kosong berarti user tidak memiliki akses ke objek organisasi tersebut.
+3. Akses seluruh Tenant hanya diberikan melalui kewenangan tenant-wide yang eksplisit.
+4. Scope wajib diperiksa pada query data dan operasi tulis.
+5. Aturan pewarisan scope Entity ke Business Unit dan penggabungan beberapa Role harus ditetapkan sebelum implementasi authorization.
+
+**Referensi**
+- Audit: AUD-002, bagian Keputusan Arsitektur — Organization Access Scope.
+- Migration: belum ada perubahan.
+- Code: belum ada perubahan.
+- Git branch: `main`.
