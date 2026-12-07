@@ -330,3 +330,9 @@ Memperbaiki escaping backslash yang tidak valid pada namespace dan import statem
 **Referensi**
 - Code commit: `1109c0070eba0035ea3a22007b29781fe1c31a1b`.
 - Audit: AUDIT.md — implementasi fondasi Authorization Scope.
+
+
+## LOG-013 — Perbaikan relasi Role pada pemeriksaan Permission
+- Memperbaiki relasi `TenantUser::roles()` agar filter `tenant_id` diterapkan pada instance Membership, bukan saat Eloquent membangun relasi kosong melalui `whereHas()`.
+- Tujuan: memastikan pemeriksaan permission tenant-wide membaca Role yang benar-benar terpasang pada Membership aktif.
+- Validasi test dijalankan oleh pengguna setelah menarik perubahan.
