@@ -8,6 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Composite target key guarantees a BU belongs to the same Entity
+        // when a dependent record stores both organization identifiers.
+        Schema::table('business_units', function (Blueprint $table) {
+            $table->unique(
+                ['tenant_id', 'entity_id', 'id'],
+                'business_units_tenant_entity_id_unique'
+            );
+        });
+
         Schema::create('warehouses', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('tenant_id');
@@ -145,8 +154,8 @@ return new class extends Migration
             $table->foreign(['tenant_id', 'entity_id', 'numbering_profile_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('numbering_profiles')
                 ->cascadeOnDelete();
-            $table->foreign(['tenant_id', 'business_unit_id'])
-                ->references(['tenant_id', 'id'])->on('business_units')
+            $table->foreign(['tenant_id', 'entity_id', 'business_unit_id'])
+                ->references(['tenant_id', 'entity_id', 'id'])->on('business_units')
                 ->cascadeOnDelete();
 
             $table->unique(['numbering_profile_id', 'scope_key', 'period_key']);
@@ -163,5 +172,9 @@ return new class extends Migration
         Schema::dropIfExists('business_unit_settings');
         Schema::dropIfExists('entity_settings');
         Schema::dropIfExists('warehouses');
+
+        Schema::table('business_units', function (Blueprint $table) {
+            $table->dropUnique('business_units_tenant_entity_id_unique');
+        });
     }
 };
