@@ -287,7 +287,7 @@ Tidak termasuk:
 ## 9. Status implementasi
 
 Spesifikasi ini telah diterjemahkan ke source code pada branch `main`:
-- Migration MIG-004 dengan delapan tabel Accounting Core.
+- Migration MIG-004 dengan delapan tabel Accounting Core dan composite unique key tambahan pada `accounting_periods(tenant_id, entity_id, id)` untuk integritas FK Journal Entry.
 - Delapan Eloquent model dan relasi Entity/Tenant/AccountingPeriod.
 - `JournalPostingService` untuk validasi dan posting atomik.
 - `JournalReversalService` untuk pembalikan jurnal melalui jurnal baru.
@@ -301,4 +301,6 @@ Keputusan implementasi baseline:
 - Posting memerlukan minimal dua baris, satu sisi per baris, debit = kredit, akun aktif dan postable.
 - Reversal dibuat sebagai jurnal baru dengan sisi debit/kredit terbalik; jurnal asal ditandai reversed dan tidak dihapus.
 
-**Gerbang validasi:** migration dan test belum dijalankan oleh assistant. Validasi SQLite in-memory dan PostgreSQL test database masih diperlukan. Jangan jalankan migration ke database development/production tanpa persetujuan terpisah.
+**Validasi CI:** GitHub Actions run 166 selesai sukses (PHP test command dan frontend build). PHPUnit melaporkan 32 warnings terkait file `.env` yang tidak tersedia pada runner; tidak ada test failure pada run ini. PostgreSQL CHECK constraints, composite FK, dan concurrency masih perlu divalidasi pada PostgreSQL test database.
+
+**Gerbang database:** migration belum dijalankan oleh assistant. Jangan jalankan migration ke database development/production tanpa persetujuan terpisah.
