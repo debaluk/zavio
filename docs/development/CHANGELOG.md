@@ -593,3 +593,27 @@ Constraint database spesifik PostgreSQL ditambahkan saat migration berjalan pada
 - Specification: `docs/database/STAGE_3_ACCOUNTING_CORE_v1.0.md`.
 - Migration note: `docs/database/MIG-004_ACCOUNTING_CORE.md`.
 - Audit: AUD-007.
+
+
+---
+
+### LOG-023 — Koreksi Integritas Accounting Core Berdasarkan CI
+
+- **Tanggal:** 2026-12-07
+- **Area:** Accounting Core / Master Data
+- **Jenis:** Fixed / Database / Model / CI
+- **Branch:** `main`
+- **Status:** Fixed; GitHub Actions run 166 berhasil.
+
+**Temuan CI**
+1. Composite FK Journal Entry ke Accounting Period gagal pada SQLite karena tabel `accounting_periods` belum memiliki unique candidate key `(tenant_id, entity_id, id)`.
+2. Model `UnitOfMeasure` secara default mencari tabel `unit_of_measures`, sedangkan migration membuat `units_of_measure`.
+
+**Perbaikan**
+- MIG-004 menambahkan unique key `accounting_periods_tenant_entity_id_unique`; rollback MIG-004 juga menghapus unique key tersebut.
+- Model UnitOfMeasure menetapkan nama tabel secara eksplisit menjadi `units_of_measure`.
+
+**Hasil validasi**
+- GitHub Actions run 166: PHP test command dan frontend asset build selesai dengan exit code sukses.
+- PHPUnit melaporkan 32 warnings karena file `.env` tidak tersedia pada runner; tidak ada test failure pada run ini.
+- Migration tetap belum dijalankan pada database pengguna.
