@@ -9,6 +9,8 @@ class UnitOfMeasure extends Model
 {
     use HasUuids;
 
+    protected $table = 'units_of_measure';
+
     protected $fillable = ['code', 'name', 'symbol', 'decimal_places', 'is_active'];
 
     protected function casts(): array
