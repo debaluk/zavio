@@ -676,3 +676,24 @@ Entity tidak boleh dihapus secara fisik selama masih memiliki tahun buku, period
 - Specification: STAGE_1_ORGANIZATION_CONFIGURATION_v1.0.md dan STAGE_3_ACCOUNTING_CORE_v1.0.md.
 - Audit: AUD-009.
 - Tests: OrganizationConfigurationTest dan AccountingCoreTest.
+
+---
+
+### LOG-026 — Perbaikan Urutan Self-Referencing Foreign Key MIG-003
+
+- **Tanggal:** 2026-12-07
+- **Area:** Database / Master Data / PostgreSQL
+- **Jenis:** Bug Fix / Migration
+- **Branch:** `main`
+- **Status:** Source diperbaiki; menunggu verifikasi dan eksekusi ulang oleh pengguna.
+
+**Temuan**
+Percobaan MIG-003 gagal karena foreign key kategori yang mereferensikan `(tenant_id, id)` dibuat sebelum unique constraint komposit tersebut.
+
+**Perubahan**
+Deklarasi unique `(tenant_id, id)` dan `(tenant_id, code)` dipindahkan sebelum self-referencing foreign key pada `item_categories`. Desain relasi tetap sama.
+
+**Dampak database**
+MIG-002 berhasil. MIG-003 gagal dan MIG-004 belum dijalankan. Kondisi tabel hasil percobaan perlu diverifikasi sebelum mengulang migration. Tidak ada migration rollback atau eksekusi ulang yang dilakukan oleh assistant.
+
+**Referensi:** AUD-010; MIG-003.
