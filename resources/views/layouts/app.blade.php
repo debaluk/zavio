@@ -20,6 +20,9 @@
                 <a href="{{ auth()->user()->is_platform_admin ? route('platform.dashboard') : route('app.dashboard') }}" class="flex items-center rounded-lg bg-slate-100 px-3 py-2.5 font-medium text-slate-900">Dashboard</a>
                 @if(!auth()->user()->is_platform_admin)
                     <a href="{{ route('tenant.select') }}" class="flex items-center rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50">Ganti organisasi</a>
+                    @if(session('active_tenant_id') && auth()->user()->hasPermission('organization.view', session('active_tenant_id')))
+                        <a href="{{ route('app.organization.index') }}" class="flex items-center rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50">Pengaturan organisasi</a>
+                    @endif
                 @endif
                 <div class="px-3 pb-2 pt-6 text-xs font-semibold uppercase tracking-wider text-slate-400">Aplikasi</div>
                 @foreach(['Master Data', 'Penjualan', 'Pembelian', 'Persediaan', 'Keuangan', 'Akuntansi', 'Laporan'] as $menu)
