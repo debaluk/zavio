@@ -9,6 +9,14 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Accounting Period needs a composite candidate key for journal references.
+        Schema::table('accounting_periods', function (Blueprint $table) {
+            $table->unique(
+                ['tenant_id', 'entity_id', 'id'],
+                'accounting_periods_tenant_entity_id_unique'
+            );
+        });
+
         Schema::create('accounts', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('tenant_id');
@@ -232,5 +240,9 @@ return new class extends Migration
         Schema::dropIfExists('journal_entries');
         Schema::dropIfExists('account_mappings');
         Schema::dropIfExists('accounts');
+
+        Schema::table('accounting_periods', function (Blueprint $table) {
+            $table->dropUnique('accounting_periods_tenant_entity_id_unique');
+        });
     }
 };
