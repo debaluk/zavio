@@ -24,25 +24,34 @@ class DashboardController extends Controller
     public function selectTenant()
     {
         $user = auth()->user();
-        $tenants = $user->is_platform_admin
-            ? Tenant::where('status', 'active')->orderBy('name')->get()
-            : $user->tenants()->wherePivot('is_active', true)->where('status', 'active')->orderBy('name')->get();
+
+        if ($user->is_platform_admin) {
+            return redirect()->route('platform.dashboard');
+        }
+
+        $tenants = $user->tenants()
+            ->wherePivot('is_active', true)
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get();
 
         return view('tenant.select', compact('tenants'));
     }
 
     public function storeTenant(Request $request)
     {
-        $data = $request->validate(['tenant_id' => ['required', 'uuid']]);
         $user = $request->user();
 
-        $allowed = $user->is_platform_admin
-            ? Tenant::whereKey($data['tenant_id'])->where('status', 'active')->exists()
-            : $user->tenants()->whereKey($data['tenant_id'])->wherePivot('is_active', true)->where('status', 'active')->exists();
+        abort_if($user->is_platform_admin, 403,
+            'Platform Admin tidak dapat memilih workspace operasional Tenant.');
 
-        abort_unless($allowed, 403, 'Anda tidak memiliki akses ke organisasi tersebut.');
+        $data = $request->validate(['tenant_id' => ['required', 'uuid']]);
+
+        abort_unless($user->hasTenantAccess($data['tenant_id']), 403,
+            'Anda tidak memiliki akses ke organisasi tersebut.');
 
         $request->session()->put('active_tenant_id', $data['tenant_id']);
+
         return redirect()->route('app.dashboard');
     }
 }
