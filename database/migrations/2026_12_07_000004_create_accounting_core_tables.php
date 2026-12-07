@@ -33,7 +33,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id'])
                 ->references(['tenant_id', 'id'])->on('entities')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'parent_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('accounts')
                 ->restrictOnDelete();
@@ -54,7 +54,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id'])
                 ->references(['tenant_id', 'id'])->on('entities')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'account_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('accounts')
                 ->restrictOnDelete();
@@ -82,7 +82,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id'])
                 ->references(['tenant_id', 'id'])->on('entities')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'period_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('accounting_periods')
                 ->restrictOnDelete();
