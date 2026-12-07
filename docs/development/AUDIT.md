@@ -239,3 +239,17 @@ Fondasi Role dan Permission sudah memiliki pemisahan dasar yang tepat: Role bera
 Namun, otorisasi saat ini baru berada pada tingkat Tenant. Keputusan Default-Deny belum dapat ditegakkan sampai Organization Scope dan mekanisme tenant-wide access diterapkan. Aturan penggabungan Role yang terlihat pada kode adalah allow-union dan perlu dijadikan aturan eksplisit.
 
 Review ini bersifat statis. Migration belum dijalankan pada database development, dan belum dilakukan pengujian langsung constraint PostgreSQL.
+
+
+## Keputusan Arsitektur — Penggabungan Permission Antar-Role
+
+- **Tanggal:** 2026-12-07
+- **Status:** Disetujui
+- **Keputusan:** Menggunakan aturan **Allow-Union** untuk permission dari beberapa Role dalam satu Membership Tenant.
+1. Permission dianggap terpenuhi apabila minimal satu Role aktif yang terpasang pada Membership memberikan permission tersebut.
+2. Tidak ada mekanisme deny atau prioritas antar-Role pada baseline ini.
+3. Allow-Union hanya berlaku untuk permission; aturan ini tidak memberikan atau memperluas Organization Scope.
+4. Pemeriksaan Entity/Business Unit tetap wajib dilakukan secara terpisah dengan prinsip Default-Deny.
+5. Akses tenant-wide tetap harus diberikan secara eksplisit dan tidak boleh disimpulkan dari scope kosong.
+
+Keputusan ini menjadi standar penggabungan Permission ZAVIO dan dasar implementasi authorization berikutnya.
