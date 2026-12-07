@@ -617,3 +617,33 @@ Constraint database spesifik PostgreSQL ditambahkan saat migration berjalan pada
 - GitHub Actions run 166: PHP test command dan frontend asset build selesai dengan exit code sukses.
 - PHPUnit melaporkan 32 warnings karena file `.env` tidak tersedia pada runner; tidak ada test failure pada run ini.
 - Migration tetap belum dijalankan pada database pengguna.
+
+
+---
+
+### LOG-024 — Proteksi Penghapusan Entity pada Periode dan Accounting Core
+
+- **Tanggal:** 2026-12-07
+- **Area:** Database Integrity / Organization / Accounting Core
+- **Jenis:** Fixed / Database Constraint / Documentation
+- **Branch:** `main`
+- **Status:** Source diperbarui; migration PostgreSQL belum dijalankan.
+
+**Keputusan**
+Entity tidak boleh dihapus secara fisik selama masih memiliki tahun buku, periode akuntansi, COA, mapping akun, atau jurnal. Entity yang tidak digunakan dinonaktifkan, bukan dihapus.
+
+**Perubahan**
+1. MIG-002 mengubah foreign key `fiscal_years → entities` menjadi `ON DELETE RESTRICT`.
+2. MIG-002 mengubah foreign key `accounting_periods → entities` menjadi `ON DELETE RESTRICT`.
+3. MIG-004 mengubah foreign key `accounts → entities`, `account_mappings → entities`, dan `journal_entries → entities` menjadi `ON DELETE RESTRICT`.
+4. Cascade pada relasi konfigurasi non-akuntansi tidak diubah.
+5. Tidak ada perubahan pada database runtime dan tidak ada migration yang dijalankan.
+
+**Validasi**
+- Perlu menjalankan ulang `php artisan migrate --pretend` setelah pull.
+- Perlu memeriksa migration pada PostgreSQL dan menguji bahwa Entity dengan periode/COA/jurnal tidak dapat dihapus.
+- MIG-002, MIG-003, dan MIG-004 tetap pending sampai pengguna menyetujui eksekusi migration.
+
+**Referensi**
+- `docs/database/MIG-002_ORGANIZATION_CONFIGURATION.md`.
+- `docs/database/MIG-004_ACCOUNTING_CORE.md`.
