@@ -26,16 +26,19 @@ class OrganizationController extends Controller
     public function updateTenant(Request $request, TenantContext $context)
     {
         $tenant = $context->tenant();
+        $request->merge(['name' => trim($request->input('name'))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $tenant->name = $data['name'];
+        $oldLogo = null;
         if ($request->hasFile('logo')) {
-            $this->replaceLogo($tenant, $request->file('logo'), 'tenants/'.$tenant->id);
+            $oldLogo = $this->replaceLogo($tenant, $request->file('logo'), 'tenants/'.$tenant->id);
         }
         $tenant->save();
+        if ($oldLogo) Storage::disk('public')->delete($oldLogo);
 
         return back()->with('status', 'Identitas organisasi berhasil diperbarui.');
     }
@@ -43,6 +46,7 @@ class OrganizationController extends Controller
     public function storeEntity(Request $request, TenantContext $context)
     {
         $tenant = $context->tenant();
+        $request->merge(['code' => strtoupper(trim((string) $request->input('code')))]);
         $data = $request->validate([
             'code' => ['required', 'string', 'max:30', Rule::unique('entities')->where('tenant_id', $tenant->id)],
             'name' => ['required', 'string', 'max:150'],
@@ -72,6 +76,7 @@ class OrganizationController extends Controller
     public function storeBusinessUnit(Request $request, TenantContext $context)
     {
         $tenant = $context->tenant();
+        $request->merge(['code' => strtoupper(trim((string) $request->input('code')))]);
         $data = $request->validate([
             'entity_id' => ['required', 'uuid', Rule::exists('entities', 'id')->where('tenant_id', $tenant->id)],
             'business_type_id' => ['required', 'uuid', Rule::exists('business_types', 'id')->where('is_active', true)],
@@ -99,16 +104,13 @@ class OrganizationController extends Controller
     }
 
     /**
-     * Simpan logo organisasi dan hapus logo lama setelah file baru berhasil disimpan.
+     * Simpan path logo baru; file lama dihapus setelah perubahan database berhasil.
      */
-    private function replaceLogo(object $model, $file, string $directory): void
+    private function replaceLogo(object $model, $file, string $directory): ?string
     {
-        $newPath = $file->store($directory, 'public');
         $oldPath = $model->logo_path;
+        $model->logo_path = $file->store($directory, 'public');
 
-        $model->logo_path = $newPath;
-        if ($oldPath) {
-            Storage::disk('public')->delete($oldPath);
-        }
+        return $oldPath;
     }
 }
