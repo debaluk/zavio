@@ -33,9 +33,15 @@ class AuthenticatedSessionController extends Controller
             abort(403, 'Akun Anda sedang tidak aktif.');
         }
 
-        if ($user->is_platform_admin) return redirect()->route('platform.dashboard');
+        if ($user->is_platform_admin) {
+            $request->session()->forget('active_tenant_id');
+            return redirect()->route('platform.dashboard');
+        }
 
-        $tenants = $user->tenants()->wherePivot('is_active', true)->get();
+        $tenants = $user->tenants()
+            ->wherePivot('is_active', true)
+            ->where('tenants.status', 'active')
+            ->get();
         if ($tenants->count() === 1) {
             $request->session()->put('active_tenant_id', $tenants->first()->id);
             return redirect()->route('app.dashboard');

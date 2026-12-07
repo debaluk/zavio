@@ -67,6 +67,32 @@ class AuthenticationTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_login_does_not_auto_select_a_suspended_tenant(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'suspended-member@example.test',
+            'password' => 'secret-password',
+        ]);
+        $tenant = Tenant::create([
+            'name' => 'Tenant Suspended',
+            'slug' => 'tenant-suspended',
+            'status' => 'suspended',
+        ]);
+        TenantUser::create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $user->id,
+            'is_active' => true,
+        ]);
+
+        $this->post('/login', [
+            'email' => 'suspended-member@example.test',
+            'password' => 'secret-password',
+        ])->assertRedirect('/pilih-organisasi');
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertNull(session('active_tenant_id'));
+    }
+
     public function test_deactivated_user_is_logged_out_on_the_next_authenticated_request(): void
     {
         $user = User::factory()->create();
