@@ -55,6 +55,7 @@
         <section class="rounded-2xl border border-slate-200 bg-white p-6">
             <h2 class="font-semibold">Tambah Business Unit</h2>
             <p class="mt-1 text-sm text-slate-500">Setiap unit berada di bawah satu Entity dan memiliki satu jenis bisnis utama.</p>
+            @if($entities->isNotEmpty())
             <form method="POST" action="{{ route('app.organization.business-units.store') }}" enctype="multipart/form-data" class="mt-5 space-y-3">
                 @csrf
                 <div><label class="mb-1 block text-sm font-medium">Entity</label><select name="entity_id" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"><option value="">Pilih Entity</option>@foreach($entities as $entity)<option value="{{ $entity->id }}">{{ $entity->code }} — {{ $entity->name }}</option>@endforeach</select></div>
@@ -67,8 +68,30 @@
                 <div><label class="mb-1 block text-sm font-medium">Logo Business Unit (opsional)</label><input name="logo" type="file" accept=".png,.jpg,.jpeg,.webp" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></div>
                 <button class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">Tambah Business Unit</button>
             </form>
+            @else
+                <p class="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Penambahan Business Unit memerlukan akses ke Entity induk.</p>
+            @endif
         </section>
     </div>
+
+
+    @if($businessUnits->isNotEmpty())
+        <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="font-semibold">Business Unit dengan akses langsung</h2>
+            <p class="mt-1 text-sm text-slate-500">Unit berikut dapat diakses tanpa membuka data tingkat Entity induknya.</p>
+            <div class="mt-4 space-y-2">
+                @foreach($businessUnits as $unit)
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-3 text-sm">
+                        <div>
+                            <div class="font-medium">{{ $unit->code }} — {{ $unit->name }}</div>
+                            <div class="mt-1 text-xs text-slate-500">Entity: {{ $unit->entity->code }} — {{ $unit->entity->name }}</div>
+                        </div>
+                        <span class="text-xs text-slate-500">{{ $unit->businessType->name }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
         <h2 class="font-semibold">Struktur Entity dan Business Unit</h2>
