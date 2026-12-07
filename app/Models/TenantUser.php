@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Models;
+namespace App\\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Database\\Eloquent\\Concerns\\HasUuids;
 
 class TenantUser extends Model
 {
@@ -17,4 +17,16 @@ class TenantUser extends Model
     public function tenant() { return $this->belongsTo(Tenant::class); }
     public function user() { return $this->belongsTo(User::class); }
     public function roles() { return $this->belongsToMany(Role::class, 'tenant_user_roles')->withPivot('tenant_id'); }
+
+    public function entities()
+    {
+        return $this->belongsToMany(Entity::class, 'tenant_user_entities', 'tenant_user_id', 'entity_id')
+            ->withPivot('tenant_id');
+    }
+
+    public function businessUnits()
+    {
+        return $this->belongsToMany(BusinessUnit::class, 'tenant_user_business_units', 'tenant_user_id', 'business_unit_id')
+            ->withPivot('tenant_id');
+    }
 }
