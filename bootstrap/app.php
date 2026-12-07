@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsurePlatformAdministrator;
 use App\Http\Middleware\EnsureTenantContext;
 use App\Http\Middleware\EnsureTenantPermission;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
+            'user.active' => EnsureActiveUser::class,
             'platform.admin' => EnsurePlatformAdministrator::class,
             'tenant.context' => EnsureTenantContext::class,
             'tenant.permission' => EnsureTenantPermission::class,
