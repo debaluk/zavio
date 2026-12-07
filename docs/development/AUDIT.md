@@ -651,3 +651,51 @@ Belum ada modul transaksi, laporan, export, pencarian, queue/job, atau storage t
 - Specification: `docs/database/STAGE_2_MASTER_DATA_v1.0.md`.
 - Migration: `database/migrations/2026_12_07_000003_create_master_data_tables.php`.
 - Test: `tests/Feature/MasterDataTest.php`.
+
+
+---
+
+# AUD-007 — Accounting Core Database Stage 3
+
+- **Tanggal:** 2026-12-07
+- **Area:** Entity COA, General Journal, Reversal, Group COA
+- **Branch:** `main`
+- **Status:** Source implementation committed; execution validation pending.
+
+## Cakupan
+
+1. Migration MIG-004 untuk delapan tabel Accounting Core.
+2. Delapan Eloquent model dan relasi.
+3. Journal Posting Service dengan transaksi, row lock, validasi periode, Entity scope, akun, BU, dan keseimbangan.
+4. Journal Reversal Service yang membuat jurnal pembalik dan menghubungkan jurnal asal.
+5. Proteksi perubahan Journal Entry/Lines posted melalui Eloquent model events.
+6. Feature test untuk posting seimbang, ketidakseimbangan, periode tertutup, tanggal di luar periode, scope Entity, immutability, dan reversal.
+
+## Review arsitektur
+
+- COA operasional dimiliki Entity; BU hanya dimensi jurnal.
+- Journal Entry mengacu Accounting Period Entity yang sama.
+- Journal Lines memakai composite FK ke Journal Entry, Account, dan BU.
+- Group COA dimiliki Tenant dan dipisahkan dari akun operasional Entity.
+- Account Period Balance adalah cache; ledger posted tetap sumber kebenaran.
+- Reversal dilakukan dengan jurnal baru, bukan mengubah atau menghapus detail jurnal lama.
+
+## Risiko dan validasi terbuka
+
+1. Migration belum dijalankan pada SQLite/PostgreSQL.
+2. Test feature belum dijalankan oleh assistant dan belum ada klaim test lulus.
+3. PostgreSQL CHECK constraints, composite FK, dan row locking harus divalidasi pada PostgreSQL test database.
+4. Siklus hierarki COA lebih dari satu tingkat harus dicegah oleh service sebelum UI CRUD dibuat.
+5. Effective date overlap pada Group Account Mapping perlu validasi service.
+6. Account Period Balance belum memiliki rebuild service; tabel disediakan sebagai cache dan belum menjadi bagian dari posting.
+7. Auto-journal dari Sales, Purchasing, Inventory, Finance, dan AR/AP belum termasuk.
+8. Model events melindungi perubahan melalui Eloquent; akses SQL langsung tetap berada di luar perlindungan model dan harus dibatasi melalui hak akses database serta service layer.
+
+## Referensi
+
+- Specification: `docs/database/STAGE_3_ACCOUNTING_CORE_v1.0.md`.
+- Migration: `database/migrations/2026_12_07_000004_create_accounting_core_tables.php`.
+- Posting: `app/Services/Accounting/JournalPostingService.php`.
+- Reversal: `app/Services/Accounting/JournalReversalService.php`.
+- Tests: `tests/Feature/AccountingCoreTest.php`.
+- Migration note: `docs/database/MIG-004_ACCOUNTING_CORE.md`.
