@@ -18,11 +18,11 @@ Persyaratan: PHP 8.3+, Composer, Node.js 20+, npm, PostgreSQL 15+.
 git clone https://github.com/debaluk/zavio.git
 cd zavio
 composer install
-cp .env.example .env
+copy .env.example .env
 php artisan key:generate
 ```
 
-Atur koneksi PostgreSQL di `.env`, lalu:
+Buat database PostgreSQL kosong bernama `zavio` terlebih dahulu. Atur koneksi PostgreSQL di `.env`, lalu (PowerShell dapat memakai `Copy-Item .env.example .env` sebagai pengganti perintah `copy`):
 
 ```bash
 php artisan migrate --seed
