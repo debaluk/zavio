@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\BusinessType;
+use App\Models\BusinessUnit;
 use App\Models\Entity;
 use App\Models\Permission;
 use App\Models\Role;
@@ -80,7 +81,7 @@ class OrganizationManagementTest extends TestCase
 
         $entity = Entity::create(['tenant_id' => $tenant->id, 'code' => 'ENTITY-PARENT', 'name' => 'Entity Parent']);
         $type = BusinessType::create(['code' => 'CLINIC', 'name' => 'Klinik', 'is_active' => true]);
-        $assignedUnit = \\App\\Models\\BusinessUnit::create([
+        $assignedUnit = BusinessUnit::create([
             'tenant_id' => $tenant->id,
             'entity_id' => $entity->id,
             'business_type_id' => $type->id,
