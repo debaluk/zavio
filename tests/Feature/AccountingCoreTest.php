@@ -53,6 +53,39 @@ class AccountingCoreTest extends TestCase
         app(JournalPostingService::class)->post($posted, $user);
     }
 
+    public function test_posted_journal_can_be_reversed_once_in_an_open_period(): void
+    {
+        [$tenant, $entity, $period, $user] = $this->makeAccountingContext();
+        $this->grantEntityScope($tenant, $entity, $user);
+        [$debitAccount, $creditAccount] = $this->makeAccounts($tenant, $entity);
+        $entry = $this->makeJournal($tenant, $entity, $period, $user, $debitAccount, $creditAccount);
+
+        $posted = app(JournalPostingService::class)->post($entry, $user);
+        $reversal = app(JournalReversalService::class)->reverse(
+            $posted,
+            $period,
+            'GJ-2027-REV-0001',
+            '2027-01-20',
+            'Koreksi jurnal',
+            $user
+        );
+
+        $this->assertSame('posted', $reversal->status);
+        $this->assertSame('reversed', $posted->fresh()->status);
+        $this->assertSame('100.00', $reversal->lines()->where('line_no', 1)->value('credit'));
+        $this->assertSame('100.00', $reversal->lines()->where('line_no', 2)->value('debit'));
+
+        $this->expectException(LogicException::class);
+        app(JournalReversalService::class)->reverse(
+            $posted->fresh(),
+            $period,
+            'GJ-2027-REV-0002',
+            '2027-01-21',
+            'Reversal duplikat',
+            $user
+        );
+    }
+
     public function test_unbalanced_journal_cannot_be_posted(): void
     {
         [$tenant, $entity, $period, $user] = $this->makeAccountingContext();
