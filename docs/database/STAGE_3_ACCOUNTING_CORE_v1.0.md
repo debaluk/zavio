@@ -304,3 +304,17 @@ Keputusan implementasi baseline:
 **Validasi CI:** GitHub Actions run 166 selesai sukses (PHP test command dan frontend build). PHPUnit melaporkan 32 warnings terkait file `.env` yang tidak tersedia pada runner; tidak ada test failure pada run ini. PostgreSQL CHECK constraints, composite FK, dan concurrency masih perlu divalidasi pada PostgreSQL test database.
 
 **Gerbang database:** migration belum dijalankan oleh assistant. Jangan jalankan migration ke database development/production tanpa persetujuan terpisah.
+
+## 9. Kebijakan penghapusan histori akuntansi
+
+Prinsip: histori akuntansi tidak boleh terhapus sebagai efek samping penghapusan record induk.
+
+Foreign key berikut menggunakan `ON DELETE RESTRICT`:
+- Journal Line → Journal Entry.
+- Journal Reversal → Journal Entry (untuk jurnal asal dan jurnal pembalik).
+- Account Period Balance → Accounting Period.
+- Group Account Mapping → Account Entity.
+- Journal Entry → Accounting Period.
+- Accounting Period → Fiscal Year (didefinisikan pada MIG-002).
+
+Jurnal posted/reversed tidak boleh dihapus. Koreksi dilakukan melalui reversal atau jurnal penyesuaian. Bila penghapusan draft atau cache diperlukan, lakukan secara eksplisit melalui service yang memeriksa status dan seluruh dependensi. Jangan memakai cascade untuk menghapus histori. Perlindungan model Eloquent bukan pengganti constraint database karena SQL langsung dapat melewatinya.
