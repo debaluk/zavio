@@ -25,4 +25,5 @@ class Tenant extends Model
     public function suppliers() { return $this->hasMany(Supplier::class); }
     public function paymentMethods() { return $this->hasMany(PaymentMethod::class); }
     public function taxCodes() { return $this->hasMany(TaxCode::class); }
+    public function groupAccounts() { return $this->hasMany(GroupAccount::class); }
 }
