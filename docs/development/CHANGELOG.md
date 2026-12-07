@@ -246,3 +246,31 @@ Mendokumentasikan usulan pemisahan Permission, Organization Scope, dan Tenant-Wi
 - AUDIT.md, bagian Rancangan Authorization — Tenant-Wide Access dan Pewarisan Organization Scope.
 - Migration: tidak ada perubahan.
 - Code dan test: tidak ada perubahan.
+
+
+---
+
+### LOG-010 — Rancangan Teknis Authorization Scope Service
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.8
+- **Area:** Authorization, Organization Scope, Tenant Isolation
+- **Jenis:** Technical Design / Documentation
+- **Branch:** `main`
+- **Status:** Design documented; implementation pending.
+
+**Ringkasan**
+Mendokumentasikan desain layanan pusat `OrganizationAccess` untuk menegakkan Default-Deny, Tenant-Wide Access, pewarisan Entity ke Business Unit, dan pembatasan data tingkat Entity.
+
+**Pokok desain**
+1. Scope tetap dibaca dari assignment Membership pada `tenant_user_entities` dan `tenant_user_business_units`.
+2. Role menjadi sumber Permission melalui Allow-Union; scope tidak disimpan per Role.
+3. Query Entity dan BU harus dibatasi TenantContext dan hasil resolusi scope.
+4. Detail dan operasi tulis harus memvalidasi objek target, bukan hanya UUID.
+5. Data tingkat Entity mensyaratkan assignment Entity atau tenant-wide permission.
+6. Service eksplisit menjadi pusat aturan; Eloquent global scope tidak digunakan sebagai mekanisme utama.
+7. Integrasi dimulai dari modul organisasi, lalu diperluas ke endpoint, relasi, export, dan modul lain.
+
+**Referensi**
+- AUDIT.md — Rancangan Teknis Authorization Scope Service.
+- Tidak ada perubahan kode, migration, database, atau test.
