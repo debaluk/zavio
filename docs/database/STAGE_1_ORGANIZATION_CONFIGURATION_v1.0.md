@@ -33,8 +33,7 @@ Gudang selalu dimiliki satu Business Unit. Satu BU dapat memiliki banyak gudang.
 |---|---|---:|---|
 | id | UUID | Tidak | PK |
 | tenant_id | UUID | Tidak | FK ke Tenant |
-| entity_id | UUID | Tidak | Bagian dari FK komposit ke Entity |
-| business_unit_id | UUID | Tidak | FK komposit ke BU |
+| business_unit_id | UUID | Tidak | FK komposit ke BU; Entity diturunkan dari BU |
 | code | VARCHAR(30) | Tidak | Unik dalam BU |
 | name | VARCHAR(150) | Tidak | Nama gudang |
 | description | TEXT | Ya | Keterangan |
@@ -43,11 +42,10 @@ Gudang selalu dimiliki satu Business Unit. Satu BU dapat memiliki banyak gudang.
 | updated_at | TIMESTAMP | Ya | Laravel timestamps |
 
 **Constraint**
-- FK `tenant_id + entity_id` → `entities(tenant_id, id)`.
-- FK `tenant_id + business_unit_id` → `business_units(tenant_id, id)`.
+- FK `(tenant_id, business_unit_id)` → `business_units(tenant_id, id)`.
+- Entity tidak disimpan ulang karena dapat diturunkan melalui Business Unit; ini menghindari redundansi dan risiko Entity tidak cocok dengan BU.
 - Unique `(business_unit_id, code)`.
-- Index `(tenant_id, entity_id, business_unit_id, is_active)`.
-- Service wajib memastikan `entity_id` adalah Entity induk dari BU yang dipilih. Bila diperlukan, constraint database tambahan dapat memakai unique key pada BU `(tenant_id, entity_id, id)` dan FK tiga kolom.
+- Index `(tenant_id, business_unit_id, is_active)`.
 
 ### 3.2 `entity_settings`
 
@@ -238,7 +236,7 @@ Migration harus menyediakan unique key pendukung untuk setiap target composite F
 ## 7. Test wajib sebelum migration dianggap siap
 
 - Tenant A tidak dapat membuat gudang untuk BU Tenant B.
-- Gudang tidak dapat menunjuk Entity yang bukan induk BU.
+- Gudang selalu mewarisi Entity dari BU induknya; tidak ada kolom Entity duplikat yang dapat tidak sinkron.
 - Kode gudang boleh sama pada BU berbeda, tetapi tidak boleh duplikat pada BU yang sama.
 - Entity A tidak dapat membaca/mengubah settings Entity B.
 - BU A tidak dapat membaca/mengubah settings BU B.
