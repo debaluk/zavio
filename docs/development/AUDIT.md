@@ -748,3 +748,42 @@ Belum ada modul transaksi, laporan, export, pencarian, queue/job, atau storage t
 - Reversal: `app/Services/Accounting/JournalReversalService.php`.
 - Tests: `tests/Feature/AccountingCoreTest.php`.
 - Migration note: `docs/database/MIG-004_ACCOUNTING_CORE.md`.
+
+
+---
+
+# AUD-008 — Perlindungan Penghapusan Entity pada Data Akuntansi
+
+- **Tanggal:** 2026-12-07
+- **Area:** Entity Lifecycle / Fiscal Calendar / Accounting Core
+- **Branch:** `main`
+- **Status:** Source constraint diperbarui; validasi PostgreSQL menunggu.
+
+## Keputusan yang disetujui
+
+Entity tidak boleh dihapus secara fisik selama masih memiliki data periode atau akuntansi. Entity yang tidak digunakan harus dinonaktifkan, bukan dihapus.
+
+## Perubahan source
+
+1. MIG-002: foreign key `fiscal_years → entities` menggunakan `RESTRICT`.
+2. MIG-002: foreign key `accounting_periods → entities` menggunakan `RESTRICT`.
+3. MIG-004: foreign key `accounts → entities` menggunakan `RESTRICT`.
+4. MIG-004: foreign key `account_mappings → entities` menggunakan `RESTRICT`.
+5. MIG-004: foreign key `journal_entries → entities` menggunakan `RESTRICT`.
+
+Cascade pada relasi konfigurasi non-akuntansi tidak diubah. Relasi turunan seperti journal lines dan account period balances tetap mengikuti aturan masing-masing; perlindungan utama berada pada foreign key Entity ke data induk periode/akuntansi.
+
+## Risiko yang ditutup
+
+Penghapusan fisik Entity tidak lagi dapat menghapus secara berantai tahun buku, periode, COA, mapping akun, atau header jurnal yang menjadi sumber data akuntansi.
+
+## Validasi yang masih diperlukan
+
+- Jalankan ulang test suite SQLite setelah source diperbarui.
+- Jalankan `php artisan migrate --pretend` pada koneksi PostgreSQL development.
+- Pada PostgreSQL test database, buat Entity dengan fiscal year, accounting period, account, account mapping, dan journal entry; pastikan penghapusan Entity ditolak.
+- Tidak ada migration yang dijalankan pada database pengguna sebagai bagian dari perubahan ini.
+
+## Catatan batas
+
+Temuan ini hanya mengubah foreign key langsung dari data periode dan Accounting Core ke Entity. Kebijakan penghapusan kategori master data tidak diubah dalam pekerjaan ini dan perlu keputusan tersendiri bila akan ditangani.
