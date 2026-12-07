@@ -728,7 +728,7 @@ Melakukan pemeriksaan ulang MIG-004 bersama MIG-001 sampai MIG-003, spesifikasi 
 - **Area:** Identity / Authentication / Tenant Isolation / Database Seeder
 - **Jenis:** Feature / Security / Seeder / Tests / Documentation
 - **Branch:** `feat/bootstrap-admin-seeders`
-- **Status:** Source committed; test execution menunggu validasi pada development server.
+- **Status:** Source committed; pengujian otomatis menunggu hasil GitHub Actions/development server.
 
 **Ringkasan**
 
@@ -742,12 +742,14 @@ Memisahkan akun awal Platform Administrator dan Tenant Administrator agar sejala
 4. Tenant Admin memperoleh permission tenant-wide eksplisit melalui `organization.scope.tenant`, sesuai keputusan LOG-009.
 5. Kredensial bootstrap dibaca dari konfigurasi `config/zavio.php` yang bersumber dari environment `.env`; tidak ada password default yang disimpan di repository.
 6. Kedua seeder aman dijalankan ulang tanpa membuat akun, Tenant, membership, atau role duplikat. Password bootstrap akan diselaraskan kembali dengan nilai `.env` setiap kali seeder dijalankan pada environment local.
-7. `DatabaseSeeder` hanya memanggil seeder akun bootstrap pada environment `local`.
+7. `DatabaseSeeder` hanya memanggil seeder akun bootstrap pada environment `local`; kedua seeder juga menolak eksekusi langsung di luar environment `local`/`testing`.
+8. Login hanya melakukan auto-select terhadap Tenant yang statusnya `active`; Platform Admin membersihkan konteks Tenant dari sesi sebelum diarahkan ke Control Plane.
 
 **Validasi**
 
 - Menambahkan `BootstrapAdminSeederTest` untuk pemisahan akun, membership, permission tenant-wide, dan idempotensi.
-- Test belum dijalankan pada development server.
+- Menambahkan test login agar Tenant nonaktif tidak otomatis dipilih.
+- Pengujian belum dijalankan oleh assistant; hasil CI perlu diperiksa.
 - Tidak ada migration atau perubahan database schema.
 
 **Referensi**

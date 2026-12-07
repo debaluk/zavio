@@ -10,6 +10,10 @@ class PlatformAdminSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('PlatformAdminSeeder hanya boleh dijalankan pada environment local atau testing.');
+        }
+
         $settings = config('zavio.bootstrap.platform_admin', []);
         $email = trim((string) ($settings['email'] ?? ''));
         $password = (string) ($settings['password'] ?? '');

@@ -15,6 +15,10 @@ class DemoTenantAdminSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('DemoTenantAdminSeeder hanya boleh dijalankan pada environment local atau testing.');
+        }
+
         $settings = config('zavio.bootstrap.tenant_admin', []);
         $email = trim((string) ($settings['email'] ?? ''));
         $password = (string) ($settings['password'] ?? '');
