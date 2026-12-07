@@ -97,8 +97,9 @@ Review terhadap model `Tenant`, `TenantUser`, `Entity`, dan `BusinessUnit`; migr
 - **Risiko:** Tinggi sebelum fitur pembatasan akses per Entity/Business Unit digunakan.
 - **Kondisi:** Migration sudah menyediakan tabel `tenant_user_entities` dan `tenant_user_business_units`, tetapi model/controller yang direview belum menggunakan relasi tersebut untuk membatasi akses. Pemeriksaan permission saat ini masih pada tingkat Tenant melalui `User::hasPermission()`.
 - **Dampak:** User yang memiliki permission pada Tenant berpotensi melihat atau mengelola seluruh Entity dan Business Unit di Tenant tersebut, walaupun nantinya ditetapkan hanya boleh mengakses sebagian scope.
-- **Rekomendasi:** Tetapkan aturan scope terlebih dahulu: apakah scope kosong berarti seluruh organisasi atau tidak memiliki akses; bagaimana scope Entity diwariskan ke Business Unit; serta bagaimana beberapa Role digabungkan. Setelah disepakati, implementasikan satu mekanisme scope yang konsisten pada query, policy/middleware, dan operasi tulis.
-- **Status:** Open — belum diimplementasikan dan perlu keputusan aturan scope.
+- **Keputusan:** Scope kosong berarti tidak memiliki akses ke Entity maupun Business Unit. Akses seluruh Tenant hanya boleh diberikan melalui kewenangan tenant-wide yang dinyatakan secara eksplisit, bukan karena assignment scope kosong.
+- **Rekomendasi lanjutan:** Definisikan aturan pewarisan scope Entity ke Business Unit dan penggabungan beberapa Role sebelum implementasi. Terapkan satu mekanisme scope yang konsisten pada query, policy/middleware, dan operasi tulis.
+- **Status:** Prinsip default-deny disetujui; implementasi dan detail pewarisan scope masih terbuka.
 
 ### AUD-002-05 — Business Unit dapat dibuat di bawah Entity nonaktif
 - **Risiko:** Sedang.
@@ -130,3 +131,17 @@ Belum ada migration yang dijalankan pada database development. Karena itu, valid
 ## Batas audit
 
 Review ini belum mencakup implementasi query seluruh modul, kebijakan arsip/penghapusan organisasi, audit trail perubahan master, concurrency, dan pengujian langsung constraint PostgreSQL.
+
+
+## Keputusan Arsitektur — Organization Access Scope
+
+- **Tanggal:** 2026-12-07
+- **Status:** Disetujui
+- **Keputusan:** Prinsip **default-deny** untuk scope Entity dan Business Unit.
+1. Membership Tenant tidak otomatis memberikan akses ke seluruh Entity atau Business Unit.
+2. Scope Entity/Business Unit yang kosong berarti user tidak memiliki akses ke objek organisasi tersebut.
+3. Akses seluruh Tenant hanya boleh diberikan melalui kewenangan tenant-wide yang eksplisit.
+4. Implementasi harus memeriksa scope pada pembacaan data dan operasi tulis, bukan hanya menyembunyikan menu atau tombol.
+5. Detail pewarisan assignment Entity ke Business Unit dan penggabungan beberapa Role harus ditetapkan dalam desain authorization sebelum kode scope dibuat.
+
+Keputusan ini menjadi dasar remediasi AUD-002 dan audit Role & Permission berikutnya.
