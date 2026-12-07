@@ -274,3 +274,10 @@ Keputusan implementasi untuk baseline:
 - Token `{BU}` memerlukan `include_business_unit = true` dan BU yang valid dalam Entity profil.
 
 **Gerbang validasi:** migration belum dijalankan dan test belum dieksekusi oleh assistant. Jalankan validasi SQLite in-memory serta PostgreSQL development setelah pengguna melakukan pull; jangan jalankan migration production tanpa persetujuan terpisah.
+
+## 10. Kebijakan penghapusan tahun buku dan periode
+
+- Entity tidak dapat dihapus secara fisik selama masih memiliki Fiscal Year atau Accounting Period.
+- Fiscal Year tidak dapat dihapus selama masih memiliki Accounting Period (`ON DELETE RESTRICT`).
+- Accounting Period tidak dapat dihapus selama masih direferensikan oleh jurnal atau saldo periode pada Accounting Core.
+- Penghapusan tahun buku/periode bukan operasi administratif biasa. Data yang telah menjadi bagian histori akuntansi dipertahankan; Entity atau periode yang tidak digunakan ditutup/dinonaktifkan sesuai lifecycle, bukan dihapus untuk membersihkan histori.
