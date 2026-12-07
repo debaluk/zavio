@@ -84,3 +84,11 @@ Test belum dijalankan oleh assistant. Migration belum dijalankan. Validasi SQLit
 - Entity yang sudah tidak digunakan dinonaktifkan, bukan dihapus.
 
 Perubahan ini disetujui sebelum MIG-002 dijalankan pada database development.
+
+## Kebijakan penghapusan tahun buku dan periode
+
+- Foreign key `accounting_periods → fiscal_years` menggunakan `ON DELETE RESTRICT`.
+- Tahun buku tidak dapat dihapus selama masih memiliki periode akuntansi.
+- Periode akuntansi juga dilindungi dari penghapusan selama masih direferensikan oleh jurnal atau saldo periode pada MIG-004.
+- Penghapusan konfigurasi periode harus menjadi proses eksplisit dan hanya dapat dilakukan bila tidak ada histori akuntansi yang bergantung padanya.
+- Entity yang sudah memiliki tahun buku/periode tetap dinonaktifkan, bukan dihapus fisik.
