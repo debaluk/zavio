@@ -188,3 +188,32 @@ Melakukan review statis terhadap model Role, Permission, TenantUser, pemeriksaan
 - Audit: AUD-003, bagian rekomendasi aturan authorization.
 - Code: belum ada perubahan.
 - Git branch: `main`.
+
+
+---
+
+### LOG-008 — Usulan Desain Tenant-Wide Access dan Organization Scope
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.6
+- **Area:** Authorization, Tenant-Wide Access, Entity Scope, Business Unit Scope
+- **Jenis:** Architecture Proposal / Documentation
+- **Branch:** `main`
+- **Status:** Proposed; menunggu persetujuan kebijakan.
+
+**Ringkasan**
+Mendokumentasikan usulan pemisahan Permission, Organization Scope, dan Tenant-Wide Access sebelum implementasi authorization.
+
+**Pokok usulan**
+1. Permission khusus `organization.scope.tenant` sebagai representasi eksplisit akses seluruh organisasi dalam satu Tenant.
+2. Assignment Entity mewariskan akses ke seluruh Business Unit di bawahnya, termasuk unit yang dibuat kemudian.
+3. Assignment Business Unit hanya memberikan akses ke unit tersebut, bukan unit saudara.
+4. Data/master tingkat Entity mensyaratkan assignment Entity atau tenant-wide access; assignment BU saja dibatasi pada data operasional BU.
+5. Scope disimpan pada Membership melalui tabel `tenant_user_entities` dan `tenant_user_business_units`, bukan per Role.
+6. Query baca, detail, export, pencarian, relasi, dan operasi tulis wajib menerapkan scope yang sama.
+
+**Referensi**
+- Audit: AUD-002 dan AUD-003, bagian Rancangan Authorization.
+- Migration: tidak ada perubahan.
+- Code: tidak ada perubahan.
+- Git branch: `main`.
