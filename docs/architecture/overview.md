@@ -22,6 +22,24 @@ Tahap awal memakai satu koneksi PostgreSQL. Shared dan dedicated database nantin
 ## Domain
 Platform dan Identity; Organization dan Master Data; Sales dan Purchasing; Inventory; Finance dan Subledger; Accounting dan Journal Engine; Reporting dan Export; Consolidation; Audit dan Reconciliation.
 
+## Batas kewenangan Platform dan Tenant
+
+### Platform Administrator
+Platform Administrator bekerja pada Control Plane untuk mengelola layanan ZAVIO, seperti Tenant, konfigurasi platform, paket/fitur, dan provisioning. Status Platform Admin **tidak otomatis memberikan permission operasional pada Data Plane Tenant**.
+
+### Tenant Administrator dan Tenant User
+Tenant Administrator mengelola organisasi, membership, role, dan konfigurasi dalam lingkup Tenant yang menjadi kewenangannya. Tenant User menjalankan fungsi sesuai permission dan lingkup Entity/Business Unit yang diberikan.
+
+### Platform Support
+Kebutuhan bantuan operasional lintas Tenant dilakukan melalui mekanisme Platform Support yang terpisah, bukan melalui bypass permission umum atau akses permanen Platform Admin. Mekanisme ini wajib memiliki:
+- Identitas petugas dan Tenant sasaran.
+- Alasan/tiket dan otorisasi sesuai kebijakan.
+- Lingkup akses dan masa berlaku yang terbatas.
+- Audit trail aktivitas selama akses bantuan.
+- Mekanisme penghentian/pencabutan akses.
+
+Rincian workflow, approval, dan model audit Platform Support ditetapkan dalam desain teknis tersendiri sebelum implementasi.
+
 ## Aturan desain
 - Tenant adalah batas isolasi pelanggan.
 - Entity adalah badan hukum; satu tenant dapat memiliki beberapa Entity.
