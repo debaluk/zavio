@@ -140,6 +140,37 @@ class OrganizationConfigurationTest extends TestCase
         $this->assertSame('2027/01/UNIT-A/INV/000001', $generator->generate($profile, CarbonImmutable::parse('2027-01-01'), $unit));
     }
 
+    public function test_fiscal_year_cannot_be_deleted_while_accounting_period_exists(): void
+    {
+        [$tenant, $entity] = $this->makeOrganization('tenant-delete-year', 'ENTITY-DELETE', 'UNIT-DELETE');
+
+        $year = FiscalYear::create([
+            'tenant_id' => $tenant->id,
+            'entity_id' => $entity->id,
+            'code' => 'FY2027',
+            'name' => 'Tahun Buku 2027',
+            'starts_on' => '2027-01-01',
+            'ends_on' => '2027-12-31',
+            'status' => 'open',
+        ]);
+
+        AccountingPeriod::create([
+            'tenant_id' => $tenant->id,
+            'entity_id' => $entity->id,
+            'fiscal_year_id' => $year->id,
+            'period_no' => 1,
+            'code' => '2027-01',
+            'name' => 'Januari 2027',
+            'starts_on' => '2027-01-01',
+            'ends_on' => '2027-01-31',
+            'status' => 'open',
+        ]);
+
+        $this->expectException(QueryException::class);
+
+        $year->delete();
+    }
+
     private function makeOrganization(
         string $tenantSlug = 'tenant-config',
         string $entityCode = 'ENTITY-01',
