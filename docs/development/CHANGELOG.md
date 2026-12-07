@@ -477,3 +477,33 @@ Workflow CI pada commit sebelumnya menemukan PHP parse error di `OrganizationMan
 - CI sebelumnya gagal sebelum PHPUnit menjalankan test.
 - Perbaikan sudah masuk ke commit `afc163e`.
 - Belum ada hasil CI/test ulang yang dapat dikonfirmasi.
+
+
+---
+
+### LOG-020 — Implementasi Database Master Data Tahap 2
+
+- **Tanggal:** 2026-12-07
+- **Area:** Master Data
+- **Jenis:** Feature / Database / Models / Seeder / Tests / Documentation
+- **Branch:** `main`
+- **Status:** Source committed; migration dan test execution menunggu validasi development.
+
+**Perubahan**
+1. Menambahkan migration MIG-003 untuk delapan tabel master data: units_of_measure, item_categories, items, item_uom_conversions, customers, suppliers, payment_methods, tax_codes.
+2. Menambahkan delapan model Eloquent beserta relasi dasar.
+3. Menambahkan `UnitOfMeasureSeeder` dengan katalog awal sembilan satuan; seeder idempotent dan tidak menimpa data yang sudah ada.
+4. Menambahkan relasi master data pada model Tenant.
+5. Menambahkan `MasterDataTest` untuk tenant isolation, composite FK, UOM lintas Tenant, uniqueness, dan tax code.
+6. Menambahkan dokumentasi spesifikasi Tahap 2, MIG-003, dan AUD-006.
+
+**Validasi**
+- Assistant tidak menjalankan migration.
+- Assistant tidak menjalankan test.
+- Tidak ada perubahan database runtime.
+- PostgreSQL-specific CHECK constraints dan integritas migration harus divalidasi pada development/test PostgreSQL.
+
+**Referensi**
+- Specification: `docs/database/STAGE_2_MASTER_DATA_v1.0.md`.
+- Migration note: `docs/database/MIG-003_MASTER_DATA.md`.
+- Audit: AUD-006.
