@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use LogicException;
 
 class JournalEntry extends Model
 {
@@ -18,6 +19,21 @@ class JournalEntry extends Model
     protected function casts(): array
     {
         return ['journal_date' => 'date', 'posted_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        static::updating(function (self $entry) {
+            if (in_array($entry->getOriginal('status'), ['posted', 'reversed'], true)) {
+                throw new LogicException('Jurnal posted tidak boleh diubah; gunakan reversal atau jurnal penyesuaian.');
+            }
+        });
+
+        static::deleting(function (self $entry) {
+            if (in_array($entry->status, ['posted', 'reversed'], true)) {
+                throw new LogicException('Jurnal posted tidak boleh dihapus.');
+            }
+        });
     }
 
     public function period() { return $this->belongsTo(AccountingPeriod::class, 'period_id'); }
