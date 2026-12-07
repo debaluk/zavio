@@ -454,3 +454,26 @@ Mendokumentasikan target database ZAVIO per domain, membedakan 19 tabel fondasi 
 - Spesifikasi: `docs/database/STAGE_1_ORGANIZATION_CONFIGURATION_v1.0.md`.
 - Migration: `docs/database/MIG-002_ORGANIZATION_CONFIGURATION.md`.
 - Audit: AUD-005.
+
+
+---
+
+### LOG-019 — Perbaikan Syntax Test Organization Management
+
+- **Tanggal:** 2026-12-07
+- **Area:** Automated Tests
+- **Jenis:** Fixed / Test
+- **Branch:** `main`
+- **Status:** Source corrected; rerun validation pending.
+
+**Ringkasan**
+Workflow CI pada commit sebelumnya menemukan PHP parse error di `OrganizationManagementTest.php` akibat fully-qualified class reference yang memiliki escaping backslash ganda.
+
+**Perbaikan**
+- Menambahkan import `App\\Models\\BusinessUnit`.
+- Mengganti pemanggilan class yang malformed menjadi `BusinessUnit::create()`.
+
+**Validasi**
+- CI sebelumnya gagal sebelum PHPUnit menjalankan test.
+- Perbaikan sudah masuk ke commit `afc163e`.
+- Belum ada hasil CI/test ulang yang dapat dikonfirmasi.
