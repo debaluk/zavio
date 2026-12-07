@@ -403,3 +403,24 @@ Mendokumentasikan target database ZAVIO per domain, membedakan 19 tabel fondasi 
 - Migration: tidak ada.
 - Database: tidak diubah.
 - Git branch: `main`.
+
+
+---
+
+### LOG-017 — Spesifikasi Database Tahap 1: Organization Configuration
+
+- **Tanggal:** 2026-12-07
+- **Area:** Database Architecture / Organization
+- **Jenis:** Added / Schema Specification
+- **Branch:** `main`
+- **Status:** Spesifikasi tersedia; migration belum dibuat atau dijalankan.
+
+**Cakupan**
+- Spesifikasi 7 tabel: warehouses, entity_settings, business_unit_settings, fiscal_years, accounting_periods, numbering_profiles, document_sequences.
+- Menentukan kolom, tipe PostgreSQL, nullability, primary/foreign keys, unique constraints, indexes, relasi organisasi, dan test wajib.
+- Menghapus usulan tabel logo terpisah karena `logo_path` sudah tersedia pada Tenant, Entity, dan Business Unit.
+- Warehouse hanya menyimpan BU pemilik; Entity diturunkan dari BU agar tidak menyimpan relasi redundan.
+
+**Referensi**
+- `docs/database/STAGE_1_ORGANIZATION_CONFIGURATION_v1.0.md`.
+- Tidak ada migration atau perubahan database.
