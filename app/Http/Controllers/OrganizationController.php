@@ -20,6 +20,11 @@ class OrganizationController extends Controller
         return view('organization.index', [
             'tenant' => $tenant,
             'entities' => $access->entitiesQuery($request->user())->with('businessUnits.businessType')->orderBy('name')->get(),
+            'businessUnits' => $access->businessUnitsQuery($request->user())
+                ->whereNotIn('business_units.entity_id', $access->entitiesQuery($request->user())->select('entities.id'))
+                ->with(['entity:id,code,name', 'businessType'])
+                ->orderBy('name')
+                ->get(),
             'businessTypes' => BusinessType::where('is_active', true)->orderBy('name')->get(),
         ]);
     }
