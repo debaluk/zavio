@@ -57,11 +57,53 @@ wajib: Migration, Audit, dan Changelog, dengan Git sebagai version control.
 
 ---
 
+### LOG-002 — Audit Fondasi dan Batas Akses Platform/Tenant
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.0 (foundation audit)
+- **Area:** Platform Identity, Tenant Isolation, Authentication, Authorization
+- **Jenis:** Audit / Architecture Documentation
+- **Status:** Recorded — audit baseline complete; remediation remains open
+
+**Ringkasan**
+
+Mencatat audit fondasi autentikasi, konteks Tenant, membership, Role-Permission,
+dan batas kewenangan Platform Admin. Menetapkan keputusan bahwa Platform Admin
+hanya mengelola Control Plane. Akses bantuan ke Tenant dilakukan melalui
+mekanisme Platform Support yang terpisah dan tercatat.
+
+**Rincian**
+1. Menambahkan hasil pemeriksaan fondasi pada `docs/development/AUDIT.md`
+   sebagai AUD-001.
+2. Memperjelas batas Control Plane dan Data Plane pada dokumen arsitektur.
+3. Memperbarui ketentuan keamanan dan isolasi Tenant untuk melarang bypass
+   permission Tenant oleh Platform Admin.
+4. Mencatat kebutuhan Platform Support dengan identitas petugas, Tenant sasaran,
+   alasan/otorisasi, lingkup dan masa berlaku akses, audit trail, serta pencabutan.
+5. Mencatat kebutuhan perbaikan pemeriksaan status akun pada setiap request
+   terautentikasi dan penggunaan TenantContext sebagai sumber konteks permission.
+6. Tidak ada perubahan kode aplikasi atau skema database pada entri ini.
+
+**Hasil validasi**
+- `php artisan test`: 8 tests passed, 17 assertions, 0 failed.
+- Test membuktikan skenario yang tersedia saat ini; belum merupakan audit
+  keamanan menyeluruh.
+- Migration: tidak ada.
+
+**Referensi Git**
+- Branch: `audit/foundation-aud-001`.
+- AUD-001: commit `5871c4e067e3998dcc8ac2d028c8f5719d958eec`.
+- Arsitektur: commit `9f06cfde655eead276f1779076607965edd10c9c`.
+- Keamanan Tenant: commit `2e30a4bd78e2ac33a67a500ba0f906306261d1ea`.
+- Commit pembaruan changelog tercatat pada riwayat branch.
+
+---
+
 ## Aturan Pemeliharaan
 
 - Tambahkan entri baru; jangan menghapus atau menulis ulang riwayat lama
   untuk menyamarkan perubahan.
-- Gunakan ID berikutnya secara berurutan: `LOG-002`, `LOG-003`, dan seterusnya.
+- Gunakan ID berikutnya secara berurutan: `LOG-003`, `LOG-004`, dan seterusnya.
 - Catat status secara jujur: Draft, In Progress, Tested, Merged, atau Released.
 - Jangan mengisi hash commit, hasil audit, atau status merge sebelum diverifikasi
   dari repository dan hasil pekerjaan aktual.
