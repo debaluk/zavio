@@ -601,3 +601,12 @@ Belum ada modul transaksi, laporan, export, pencarian, queue/job, atau storage t
 - Service: `app/Services/Organization/DocumentNumberGenerator.php`.
 - Test: `tests/Feature/OrganizationConfigurationTest.php`.
 - Migration note: `docs/database/MIG-002_ORGANIZATION_CONFIGURATION.md`.
+
+
+### AUD-005-01 — Kesalahan Syntax pada Test Existing Ditemukan oleh CI
+
+- **Temuan:** Workflow CI pada commit `7e90ada` gagal sebelum menjalankan test karena PHP parse error pada `tests/Feature/OrganizationManagementTest.php:83`. Penyebabnya adalah fully-qualified class reference dengan escaping backslash ganda.
+- **Dampak:** Test suite berhenti saat PHPUnit memuat file test; belum ada hasil pengujian fungsional untuk MIG-002.
+- **Perbaikan:** Mengganti referensi tersebut dengan import `App\\Models\\BusinessUnit` dan pemanggilan `BusinessUnit::create()`.
+- **Commit perbaikan:** `afc163e`.
+- **Status:** Source diperbaiki; workflow belum memberikan hasil ulang untuk commit perbaikan. Test tetap berstatus pending sampai dijalankan ulang.
