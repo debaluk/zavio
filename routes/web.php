@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrganizationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check()
@@ -25,7 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('app')->name('app.')->middleware('tenant.context')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'app'])->name('dashboard');
 
-        Route::prefix('/organisasi')->name('organization.')->middleware('tenant.permission:organization.view')->group(function () {
+        Route::prefix('organisasi')->name('organization.')->middleware('tenant.permission:organization.view')->group(function () {
             Route::get('/', [OrganizationController::class, 'index'])->name('index');
             Route::patch('/tenant', [OrganizationController::class, 'updateTenant'])
                 ->middleware('tenant.permission:organization.manage')->name('tenant.update');
