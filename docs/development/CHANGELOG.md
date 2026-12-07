@@ -217,3 +217,32 @@ Mendokumentasikan usulan pemisahan Permission, Organization Scope, dan Tenant-Wi
 - Migration: tidak ada perubahan.
 - Code: tidak ada perubahan.
 - Git branch: `main`.
+
+
+---
+
+### LOG-009 — Persetujuan Aturan Tenant-Wide Access dan Organization Scope
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.7
+- **Area:** Authorization, Tenant-Wide Access, Entity Scope, Business Unit Scope
+- **Jenis:** Architecture Decision / Documentation
+- **Branch:** `main`
+- **Status:** Approved; implementation pending.
+
+**Keputusan yang disetujui**
+1. Tenant-Wide Access direpresentasikan oleh permission khusus `organization.scope.tenant`. Permission ini hanya memperluas scope organisasi dan tidak menggantikan permission tindakan.
+2. Assignment Entity otomatis mencakup seluruh Business Unit di bawah Entity tersebut, termasuk Business Unit yang dibuat kemudian.
+3. Assignment Business Unit saja hanya mencakup Business Unit yang ditetapkan dan tidak memberikan akses ke COA atau data keuangan tingkat Entity.
+
+**Ketentuan pendukung**
+- Scope tetap melekat pada Membership Tenant, bukan pada Role.
+- Assignment Entity dan Business Unit digabungkan dengan union.
+- Scope kosong berarti tidak memiliki akses.
+- Seluruh query baca dan operasi tulis wajib menerapkan Organization Scope.
+
+**Referensi**
+- AUD-002 dan AUD-003, bagian Rancangan Authorization.
+- AUDIT.md, bagian Rancangan Authorization — Tenant-Wide Access dan Pewarisan Organization Scope.
+- Migration: tidak ada perubahan.
+- Code dan test: tidak ada perubahan.
