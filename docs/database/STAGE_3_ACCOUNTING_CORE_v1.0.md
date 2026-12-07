@@ -282,3 +282,23 @@ Tidak termasuk:
 - laporan keuangan final dan closing checklist.
 
 **Status:** Spesifikasi fisik siap diterjemahkan ke MIG-004. Belum ada migration dijalankan ke database.
+
+
+## 9. Status implementasi
+
+Spesifikasi ini telah diterjemahkan ke source code pada branch `main`:
+- Migration MIG-004 dengan delapan tabel Accounting Core.
+- Delapan Eloquent model dan relasi Entity/Tenant/AccountingPeriod.
+- `JournalPostingService` untuk validasi dan posting atomik.
+- `JournalReversalService` untuk pembalikan jurnal melalui jurnal baru.
+- Proteksi Eloquent agar Journal Entry dan Journal Line posted/reversed tidak dapat diubah melalui model.
+- Feature test pada `AccountingCoreTest`.
+
+Keputusan implementasi baseline:
+- Satu COA operasional per Entity; seluruh BU berbagi COA.
+- Nominal menggunakan `NUMERIC(20,2)`, tanpa multi-currency.
+- Posting hanya pada Accounting Period berstatus open dan tanggal jurnal harus berada dalam rentang periode.
+- Posting memerlukan minimal dua baris, satu sisi per baris, debit = kredit, akun aktif dan postable.
+- Reversal dibuat sebagai jurnal baru dengan sisi debit/kredit terbalik; jurnal asal ditandai reversed dan tidak dihapus.
+
+**Gerbang validasi:** migration dan test belum dijalankan oleh assistant. Validasi SQLite in-memory dan PostgreSQL test database masih diperlukan. Jangan jalankan migration ke database development/production tanpa persetujuan terpisah.
