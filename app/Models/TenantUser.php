@@ -16,7 +16,19 @@ class TenantUser extends Model
 
     public function tenant() { return $this->belongsTo(Tenant::class); }
     public function user() { return $this->belongsTo(User::class); }
-    public function roles() { return $this->belongsToMany(Role::class, 'tenant_user_roles')->withPivot('tenant_id')->wherePivot('tenant_id', $this->tenant_id); }
+    public function roles()
+    {
+        $relation = $this->belongsToMany(Role::class, 'tenant_user_roles')
+            ->withPivot('tenant_id');
+
+        // whereHas() membangun relasi dari model kosong; filter hanya saat
+        // relasi dipanggil dari instance Membership yang sudah memiliki tenant_id.
+        if ($this->tenant_id !== null) {
+            $relation->wherePivot('tenant_id', $this->tenant_id);
+        }
+
+        return $relation;
+    }
 
     public function entities()
     {
