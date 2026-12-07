@@ -88,7 +88,7 @@ class OrganizationManagementTest extends TestCase
             'code' => 'UNIT-ASSIGNED',
             'name' => 'Unit Assigned',
         ]);
-        \\App\\Models\\BusinessUnit::create([
+        BusinessUnit::create([
             'tenant_id' => $tenant->id,
             'entity_id' => $entity->id,
             'business_type_id' => $type->id,
