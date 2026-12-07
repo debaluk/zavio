@@ -20,7 +20,28 @@ class AuthenticationTest extends TestCase
     public function test_platform_administrator_can_open_platform_dashboard(): void
     {
         $user = User::factory()->create(['is_platform_admin' => true]);
+
         $this->actingAs($user)->get('/platform/dashboard')->assertOk();
+    }
+
+    public function test_platform_administrator_cannot_open_tenant_workspace(): void
+    {
+        $admin = User::factory()->create(['is_platform_admin' => true]);
+        $tenant = Tenant::create(['name' => 'Tenant A', 'slug' => 'tenant-a', 'status' => 'active']);
+
+        $this->actingAs($admin)
+            ->withSession(['active_tenant_id' => $tenant->id])
+            ->get('/app/dashboard')
+            ->assertForbidden();
+    }
+
+    public function test_platform_administrator_is_redirected_away_from_tenant_selection(): void
+    {
+        $admin = User::factory()->create(['is_platform_admin' => true]);
+
+        $this->actingAs($admin)
+            ->get('/pilih-organisasi')
+            ->assertRedirect('/platform/dashboard');
     }
 
     public function test_active_tenant_member_can_open_their_workspace(): void
@@ -44,5 +65,19 @@ class AuthenticationTest extends TestCase
         $this->actingAs($user)
             ->post('/pilih-organisasi', ['tenant_id' => $tenant->id])
             ->assertForbidden();
+    }
+
+    public function test_deactivated_user_is_logged_out_on_the_next_authenticated_request(): void
+    {
+        $user = User::factory()->create();
+        $tenant = Tenant::create(['name' => 'Tenant C', 'slug' => 'tenant-c', 'status' => 'active']);
+        TenantUser::create(['tenant_id' => $tenant->id, 'user_id' => $user->id, 'is_active' => true]);
+
+        $this->actingAs($user)->withSession(['active_tenant_id' => $tenant->id]);
+
+        User::query()->whereKey($user->id)->update(['is_active' => false]);
+
+        $this->get('/app/dashboard')->assertForbidden();
+        $this->assertGuest();
     }
 }
