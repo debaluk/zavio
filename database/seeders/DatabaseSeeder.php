@@ -1,16 +1,10 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\\Seeders;
 
-use App\Models\BusinessType;
-use App\Models\Entity;
-use App\Models\Permission;
-use App\Models\Role;
-use App\Models\Tenant;
-use App\Models\TenantUser;
-use App\Models\User;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
+use App\\Models\\BusinessType;
+use App\\Models\\Permission;
+use Illuminate\\Database\\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -38,35 +32,13 @@ class DatabaseSeeder extends Seeder
             Permission::firstOrCreate(['key' => $key], ['name' => $name, 'module' => $module]);
         }
 
-        // Akun dan organisasi demo hanya dibuat di environment local.
+        // Akun bootstrap hanya tersedia pada environment local.
+        // Kredensial wajib berasal dari .env, tidak pernah dari source code.
         if (app()->environment('local')) {
-            $admin = User::firstOrCreate(
-                ['email' => 'admin@zavio.local'],
-                ['name' => 'ZAVIO Platform Admin', 'password' => Hash::make('password'), 'is_platform_admin' => true]
-            );
-
-            $tenant = Tenant::firstOrCreate(
-                ['slug' => 'demo'],
-                ['name' => 'Organisasi Demo', 'status' => 'active']
-            );
-
-            Entity::firstOrCreate(
-                ['tenant_id' => $tenant->id, 'code' => 'DEMO'],
-                ['name' => 'PT Demo ZAVIO', 'legal_name' => 'PT Demo ZAVIO']
-            );
-
-            $membership = TenantUser::firstOrCreate(
-                ['tenant_id' => $tenant->id, 'user_id' => $admin->id],
-                ['is_active' => true]
-            );
-
-            $role = Role::firstOrCreate(
-                ['tenant_id' => $tenant->id, 'key' => 'tenant-admin'],
-                ['name' => 'Pengelola Organisasi', 'description' => 'Akses pengelolaan tenant', 'is_system' => true]
-            );
-
-            $role->permissions()->sync(Permission::pluck('id')->all());
-            $membership->roles()->syncWithoutDetaching([$role->id => ['tenant_id' => $tenant->id]]);
+            $this->call([
+                PlatformAdminSeeder::class,
+                DemoTenantAdminSeeder::class,
+            ]);
         }
     }
 }
