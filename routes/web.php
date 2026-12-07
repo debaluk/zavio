@@ -14,7 +14,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'user.active'])->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('/pilih-organisasi', [DashboardController::class, 'selectTenant'])->name('tenant.select');
     Route::post('/pilih-organisasi', [DashboardController::class, 'storeTenant'])->name('tenant.select.store');
