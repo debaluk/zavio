@@ -106,7 +106,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id', 'journal_entry_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('journal_entries')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'account_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('accounts')
                 ->restrictOnDelete();
@@ -131,7 +131,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id', 'original_journal_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('journal_entries')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'reversal_journal_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('journal_entries')
                 ->restrictOnDelete();
@@ -180,7 +180,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'parent_id'])
                 ->references(['tenant_id', 'id'])->on('group_accounts')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
 
             $table->unique(['tenant_id', 'code']);
             $table->unique(['tenant_id', 'id']);
@@ -209,11 +209,13 @@ return new class extends Migration
         });
 
         if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE accounts ADD CONSTRAINT accounts_parent_check CHECK (parent_id IS NULL OR parent_id <> id)");
             DB::statement("ALTER TABLE accounts ADD CONSTRAINT accounts_type_check CHECK (account_type IN ('asset', 'liability', 'equity', 'revenue', 'expense'))");
             DB::statement("ALTER TABLE accounts ADD CONSTRAINT accounts_normal_balance_check CHECK (normal_balance IN ('debit', 'credit'))");
             DB::statement("ALTER TABLE journal_entries ADD CONSTRAINT journal_entries_status_check CHECK (status IN ('draft', 'posted', 'reversed'))");
             DB::statement("ALTER TABLE journal_lines ADD CONSTRAINT journal_lines_amount_check CHECK (debit >= 0 AND credit >= 0 AND ((debit > 0 AND credit = 0) OR (credit > 0 AND debit = 0)))");
             DB::statement("ALTER TABLE journal_reversals ADD CONSTRAINT journal_reversals_distinct_check CHECK (original_journal_id <> reversal_journal_id)");
+            DB::statement("ALTER TABLE group_accounts ADD CONSTRAINT group_accounts_parent_check CHECK (parent_id IS NULL OR parent_id <> id)");
             DB::statement("ALTER TABLE group_accounts ADD CONSTRAINT group_accounts_type_check CHECK (account_type IN ('asset', 'liability', 'equity', 'revenue', 'expense'))");
             DB::statement("ALTER TABLE group_accounts ADD CONSTRAINT group_accounts_normal_balance_check CHECK (normal_balance IN ('debit', 'credit'))");
             DB::statement("ALTER TABLE group_account_mappings ADD CONSTRAINT group_account_mappings_dates_check CHECK (effective_to IS NULL OR effective_to >= effective_from)");
