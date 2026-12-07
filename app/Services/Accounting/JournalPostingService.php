@@ -9,7 +9,6 @@ use App\Models\JournalEntry;
 use App\Models\User;
 use App\Support\Authorization\OrganizationAccess;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use LogicException;
 
 final class JournalPostingService
@@ -60,6 +59,22 @@ final class JournalPostingService
             $lines = $entry->lines()->lockForUpdate()->get();
             if ($lines->count() < 2) {
                 throw new LogicException('Jurnal harus memiliki minimal dua baris.');
+            }
+
+            foreach ($lines as $line) {
+                $debit = (string) $line->debit;
+                $credit = (string) $line->credit;
+
+                if (str_starts_with($debit, '-') || str_starts_with($credit, '-')) {
+                    throw new LogicException('Nilai debit dan kredit tidak boleh negatif.');
+                }
+
+                $hasDebit = $this->compareDecimal($debit, '0') > 0;
+                $hasCredit = $this->compareDecimal($credit, '0') > 0;
+
+                if ($hasDebit === $hasCredit) {
+                    throw new LogicException('Setiap baris harus memiliki tepat satu sisi debit atau kredit.');
+                }
             }
 
             $accountIds = $lines->pluck('account_id')->unique()->values();
