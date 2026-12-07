@@ -255,3 +255,22 @@ Migration harus menyediakan unique key pendukung untuk setiap target composite F
 3. Format token nomor final. Rekomendasi: satu generator terpusat dengan token terdokumentasi.
 
 **Status akhir:** struktur Tahap 1 telah dirinci untuk review. Belum ada migration, model, atau perubahan database yang dibuat.
+
+
+## 9. Status implementasi
+
+Spesifikasi ini telah diterjemahkan ke source code pada branch `main`:
+- Migration: `2026_12_07_000002_create_organization_configuration_tables.php`.
+- Tujuh model dan relasi organisasi.
+- `DocumentNumberGenerator` dengan counter atomik, reset bulanan/tahunan/tidak pernah, dan token format.
+- Feature test pada `OrganizationConfigurationTest`.
+
+Keputusan implementasi untuk baseline:
+- Reset tahunan menggunakan tahun kalender.
+- Reset bulanan menggunakan tahun-bulan dokumen.
+- Reset never menggunakan satu counter sepanjang waktu.
+- Scope counter default ditentukan oleh `numbering_scope` (Entity atau BU).
+- Token `{SEQ}` wajib dan ditampilkan enam digit; token lain: `{YYYY}`, `{MM}`, `{TYPE}`, `{ENTITY}`, `{BU}`.
+- Token `{BU}` memerlukan `include_business_unit = true` dan BU yang valid dalam Entity profil.
+
+**Gerbang validasi:** migration belum dijalankan dan test belum dieksekusi oleh assistant. Jalankan validasi SQLite in-memory serta PostgreSQL development setelah pengguna melakukan pull; jangan jalankan migration production tanpa persetujuan terpisah.
