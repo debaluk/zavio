@@ -15,4 +15,6 @@ class BusinessUnit extends Model
     public function tenant() { return $this->belongsTo(Tenant::class); }
     public function entity() { return $this->belongsTo(Entity::class); }
     public function businessType() { return $this->belongsTo(BusinessType::class); }
+    public function warehouses() { return $this->hasMany(Warehouse::class); }
+    public function settings() { return $this->hasMany(BusinessUnitSetting::class); }
 }
