@@ -29,6 +29,16 @@ class AccountingPeriod extends Model
         return $this->belongsTo(FiscalYear::class);
     }
 
+    public function journalEntries()
+    {
+        return $this->hasMany(JournalEntry::class, 'period_id');
+    }
+
+    public function accountBalances()
+    {
+        return $this->hasMany(AccountPeriodBalance::class, 'period_id');
+    }
+
     public function closedBy()
     {
         return $this->belongsTo(User::class, 'closed_by');
