@@ -80,7 +80,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id'])
                 ->references(['tenant_id', 'id'])->on('entities')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->unique(['entity_id', 'code']);
             $table->unique(['tenant_id', 'entity_id', 'id']);
@@ -104,7 +104,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id'])
                 ->references(['tenant_id', 'id'])->on('entities')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'fiscal_year_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('fiscal_years')
                 ->cascadeOnDelete();
