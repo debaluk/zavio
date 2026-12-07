@@ -22,6 +22,11 @@ class NumberingProfile extends Model
         ];
     }
 
+    public function entity()
+    {
+        return $this->belongsTo(Entity::class);
+    }
+
     public function sequences()
     {
         return $this->hasMany(DocumentSequence::class);
