@@ -107,7 +107,7 @@ return new class extends Migration
                 ->restrictOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'fiscal_year_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('fiscal_years')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
             $table->foreign('closed_by')->references('id')->on('users')->nullOnDelete();
 
             $table->unique(['fiscal_year_id', 'period_no']);
