@@ -344,3 +344,35 @@ Memperbaiki escaping backslash yang tidak valid pada namespace dan import statem
 - Pembuatan Business Unit memvalidasi Entity tujuan melalui query scope pengguna, bukan hanya berdasarkan Tenant.
 - Menambahkan pengujian bahwa Business Unit tidak dapat dibuat pada Entity di luar scope Membership.
 - Validasi test menunggu dijalankan pada environment pengembangan.
+
+
+---
+
+### LOG-015 — Validasi Migration dan Audit Integrasi Organization Scope
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.11
+- **Area:** Database Foundation, Authorization, Organization
+- **Jenis:** Validation / Audit / Documentation
+- **Branch:** `main`
+- **Status:** Migration applied and full test suite passed on development server.
+
+**Validasi development**
+1. Migration `2026_12_07_000001_create_zavio_foundation_tables` berstatus `[1] Ran`.
+2. `php artisan test` menghasilkan **17 test lulus dengan 48 assertions**:
+   - TenantContextTest: 2.
+   - AuthenticationTest: 7.
+   - OrganizationAccessTest: 5.
+   - OrganizationManagementTest: 3.
+
+**Hasil audit lanjutan**
+1. Route web yang tersedia saat ini masih terbatas pada Dashboard dan pengelolaan organisasi; modul transaksi, laporan, export, pencarian, dan background job belum tersedia untuk diaudit.
+2. Integrasi scope pada daftar Entity dan pembuatan Business Unit telah diperiksa.
+3. Ditemukan bahwa assignment BU-only belum dapat ditampilkan melalui halaman organisasi karena view masih menyajikan BU secara nested di bawah daftar Entity. Dicatat sebagai AUD-004-01.
+4. Temuan AUD-002-05, AUD-002-06, dan AUD-002-07 tetap terbuka.
+
+**Referensi**
+- Audit: AUD-004.
+- Migration: `2026_12_07_000001_create_zavio_foundation_tables` — Batch 1, Ran.
+- Testing: `php artisan test` — 17 tests passed, 48 assertions (dijalankan pengguna pada development server).
+- Tidak ada perubahan kode aplikasi atau skema database pada entri ini.
