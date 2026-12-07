@@ -78,12 +78,13 @@ final class JournalPostingService
             }
 
             $accountIds = $lines->pluck('account_id')->unique()->values();
-            $validAccounts = DB::table('accounts')
+            $validAccounts = Account::query()
                 ->where('tenant_id', $entry->tenant_id)
                 ->where('entity_id', $entry->entity_id)
                 ->whereIn('id', $accountIds)
                 ->where('is_active', true)
                 ->where('is_postable', true)
+                ->lockForUpdate()
                 ->count();
 
             if ($validAccounts !== $accountIds->count()) {
@@ -103,6 +104,7 @@ final class JournalPostingService
                     ->where('entity_id', $entry->entity_id)
                     ->whereIn('id', $unitIds)
                     ->where('is_active', true)
+                    ->lockForUpdate()
                     ->count();
 
                 if ($validUnits !== $unitIds->count()) {
