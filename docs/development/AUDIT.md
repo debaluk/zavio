@@ -840,3 +840,26 @@ Urutan deklarasi diubah: unique `(tenant_id, id)` dan `(tenant_id, code)` dibuat
 3. Pastikan tabel MIG-003 tidak tertinggal dari percobaan gagal; PostgreSQL migration transaction semestinya me-rollback DDL migration, tetapi kondisi aktual tetap diverifikasi.
 4. Jalankan ulang migrasi hanya setelah status dan struktur terverifikasi.
 5. Jalankan test suite dan validasi PostgreSQL.
+
+## AUD-011 — PostgreSQL Composite Key Ordering pada Accounting Core
+
+- **Tanggal:** 2026-12-07
+- **Area:** Accounting Core / PostgreSQL Schema Integrity
+- **Status:** Source diperbaiki; menunggu validasi ulang pada PostgreSQL development.
+
+### Temuan
+MIG-004 gagal saat membuat self-referencing foreign key pada tabel `accounts`. FK menggunakan target `(tenant_id, entity_id, id)`, tetapi unique constraint untuk kolom tersebut dideklarasikan setelah FK. PostgreSQL menolak karena referenced key belum memiliki unique constraint saat FK dibuat.
+
+Pemeriksaan source juga menemukan pola urutan serupa pada self-referencing FK tabel `group_accounts`, yang berpotensi gagal pada langkah berikutnya.
+
+### Perbaikan
+- Pada `accounts`, unique `(tenant_id, entity_id, id)` dan `(entity_id, code)` sekarang dideklarasikan sebelum self-referencing FK.
+- Pada `group_accounts`, unique `(tenant_id, id)` dan `(tenant_id, code)` sekarang dideklarasikan sebelum self-referencing FK.
+- Bentuk relasi, tenant/entity isolation, serta kebijakan `RESTRICT` tidak diubah.
+
+### Tindak lanjut
+1. Pull source terbaru dari `main`.
+2. Periksa status migration; MIG-003 seharusnya Ran dan MIG-004 Pending.
+3. Verifikasi kegagalan MIG-004 tidak meninggalkan tabel parsial sebelum retry.
+4. Jalankan migration ulang setelah verifikasi.
+5. Jalankan test suite dan validasi PostgreSQL.
