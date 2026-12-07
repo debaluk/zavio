@@ -74,3 +74,13 @@ Migration menghapus tujuh tabel baru dalam urutan terbalik, kemudian menghapus u
 - increment dan reset bulanan Document Number Generator.
 
 Test belum dijalankan oleh assistant. Migration belum dijalankan. Validasi SQLite in-memory dan PostgreSQL development tetap harus dilakukan sebelum dianggap siap dipakai.
+
+
+## Kebijakan penghapusan Entity — perlindungan periode
+
+- Foreign key dari `fiscal_years` dan `accounting_periods` ke `entities` menggunakan `ON DELETE RESTRICT`.
+- Entity tidak dapat dihapus secara fisik selama masih memiliki tahun buku atau periode akuntansi.
+- Relasi periode ke fiscal year tetap mengikuti cascade pada level konfigurasi; penghapusan fiscal year yang masih dipakai jurnal akan tertahan oleh referensi jurnal ke accounting period.
+- Entity yang sudah tidak digunakan dinonaktifkan, bukan dihapus.
+
+Perubahan ini disetujui sebelum MIG-002 dijalankan pada database development.
