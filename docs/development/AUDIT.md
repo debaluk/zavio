@@ -145,3 +145,97 @@ Review ini belum mencakup implementasi query seluruh modul, kebijakan arsip/peng
 5. Detail pewarisan assignment Entity ke Business Unit dan penggabungan beberapa Role harus ditetapkan dalam desain authorization sebelum kode scope dibuat.
 
 Keputusan ini menjadi dasar remediasi AUD-002 dan audit Role & Permission berikutnya.
+
+
+---
+
+# AUD-003 — Audit Role & Permission
+
+- **Tanggal:** 2026-12-07
+- **Area:** Identity, Membership, Role, Permission, Organization Scope
+- **Branch:** `main`
+- **Jenis:** Static Code & Migration Review
+- **Status:** Review recorded; authorization design details and implementation remain open.
+
+## Ruang lingkup pemeriksaan
+
+Objek yang direview:
+- `app/Models/Role.php`
+- `app/Models/Permission.php`
+- `app/Models/TenantUser.php`
+- `app/Models/User.php`
+- `app/Http/Middleware/EnsureTenantPermission.php`
+- `routes/web.php`
+- `database/migrations/2026_12_07_000001_create_zavio_foundation_tables.php`
+- `tests/Feature/OrganizationManagementTest.php`
+
+## Kontrol yang sudah tersedia
+
+### AUD-003-01 — Role terikat pada Tenant
+- **Kondisi:** Tabel `roles` memiliki `tenant_id`, unique key `(tenant_id, key)`, dan unique key `(tenant_id, id)`. Tabel `tenant_user_roles` menggunakan composite foreign key `(tenant_id, tenant_user_id)` dan `(tenant_id, role_id)`.
+- **Penilaian:** Struktur migration dirancang untuk mencegah membership Tenant A menggunakan Role Tenant B.
+- **Status:** Kontrol tersedia secara statis; perlu pengujian constraint pada PostgreSQL setelah migration diterapkan.
+
+### AUD-003-02 — Permission merupakan katalog global
+- **Kondisi:** `permissions.key` unik secara global. Role dimiliki Tenant, sedangkan definisi Permission tidak dimiliki Tenant.
+- **Penilaian:** Pemisahan ini konsisten untuk katalog kemampuan aplikasi yang digunakan lintas Tenant, sementara pemberian kemampuan tetap dilakukan melalui Role Tenant.
+- **Status:** Dapat diterima pada desain saat ini.
+
+### AUD-003-03 — Pemeriksaan permission menggunakan membership aktif dan Role terkait
+- **Kondisi:** `User::hasPermission()` memeriksa membership aktif berdasarkan Tenant dan permission melalui Role yang terhubung. Middleware mengambil Tenant dari `TenantContext`.
+- **Penilaian:** Pemeriksaan tidak hanya mengandalkan ID Tenant dari input pengguna; konteks Tenant berasal dari middleware.
+- **Status:** Kontrol tingkat Tenant tersedia; belum mencakup scope Entity/Business Unit.
+
+## Temuan terbuka
+
+### AUD-003-04 — Permission belum dibatasi oleh Organization Scope
+- **Risiko:** Tinggi.
+- **Kondisi:** `User::hasPermission()` hanya memeriksa permission pada membership Tenant. Tabel assignment Entity dan Business Unit belum dipakai pada middleware, model, query, atau controller yang direview.
+- **Dampak:** Permission seperti `organization.view` dapat membuka daftar seluruh Entity dan Business Unit dalam Tenant, walaupun user seharusnya hanya memiliki akses pada sebagian organisasi.
+- **Rekomendasi:** Buat pemeriksaan scope terpusat dan wajib digunakan pada query baca serta operasi tulis. Jangan menganggap lolos middleware permission Tenant berarti otomatis berhak atas semua Entity/Business Unit.
+- **Status:** Open — tindak lanjut keputusan Default-Deny AUD-002.
+
+### AUD-003-05 — Kewenangan tenant-wide belum memiliki representasi eksplisit
+- **Risiko:** Tinggi untuk implementasi akses terbatas.
+- **Kondisi:** Keputusan Default-Deny mengharuskan akses seluruh Tenant diberikan secara eksplisit, tetapi struktur saat ini hanya menyediakan assignment Entity dan Business Unit. Belum ada atribut atau mekanisme eksplisit yang membedakan user dengan akses organisasi terbatas dan user yang diberi akses tenant-wide.
+- **Dampak:** Implementasi dapat keliru mengartikan scope kosong sebagai akses penuh, atau tidak memiliki cara yang aman untuk memberikan akses seluruh organisasi.
+- **Rekomendasi:** Tambahkan konsep tenant-wide access yang eksplisit pada desain authorization. Hak tersebut harus diberikan melalui Role/permission khusus atau mekanisme eksplisit setara, dan tidak boleh disimpulkan dari tidak adanya assignment scope.
+- **Status:** Open — desain diperlukan sebelum implementasi.
+
+### AUD-003-06 — Penggabungan beberapa Role bersifat allow-union
+- **Risiko:** Sedang.
+- **Kondisi:** Implementasi `whereHas('roles.permissions')` memberikan permission jika setidaknya satu Role yang terpasang memiliki permission tersebut.
+- **Dampak:** Beberapa Role digabungkan secara OR/union. Tidak ada mekanisme deny, prioritas Role, atau override yang terlihat pada implementasi saat ini.
+- **Rekomendasi:** Tetapkan union sebagai aturan resmi untuk permission: hak yang diberikan oleh salah satu Role berlaku. Jangan memperkenalkan deny/priority sebelum ada kebutuhan dan desain eksplisit. Organization Scope tetap menjadi pembatas terpisah yang wajib dipenuhi.
+- **Status:** Rekomendasi desain; perlu disahkan sebagai aturan authorization.
+
+### AUD-003-07 — Flag System Role belum disertai aturan proteksi
+- **Risiko:** Sedang, ketika fitur administrasi Role dikembangkan.
+- **Kondisi:** Model Role memiliki atribut `is_system`, tetapi pada objek yang direview belum ditemukan aturan yang melindungi Role sistem dari penghapusan, perubahan key, atau perubahan permission yang tidak semestinya.
+- **Dampak:** Jika controller administrasi Role dibuat tanpa guard, Role bawaan sistem dapat berubah dan memengaruhi otorisasi.
+- **Rekomendasi:** Saat CRUD Role dikembangkan, tetapkan Role sistem sebagai Role terlindungi; perubahan hanya melalui mekanisme administrasi yang berwenang dan tercatat.
+- **Status:** Open — belum menjadi jalur fitur aktif yang direview.
+
+### AUD-003-08 — Pengujian negatif integritas Role lintas Tenant belum tersedia
+- **Risiko:** Sedang.
+- **Kondisi:** Test yang direview menguji Entity lintas Tenant, tetapi belum menguji assignment Role Tenant B ke membership Tenant A maupun akses permission lintas Tenant.
+- **Dampak:** Kontrol composite foreign key dan pemeriksaan permission belum memiliki bukti pengujian regresi khusus.
+- **Rekomendasi:** Tambahkan test negatif untuk assignment Role lintas Tenant, membership nonaktif, Role tanpa permission, dan permission yang hanya dimiliki Role Tenant lain. Lanjutkan dengan pengujian constraint langsung pada PostgreSQL.
+- **Status:** Open — menunggu migration dan test suite authorization.
+
+## Rekomendasi aturan authorization
+
+1. Permission dari beberapa Role digabungkan dengan aturan **allow-union**: satu Role yang memberikan permission sudah cukup untuk memenuhi pemeriksaan permission.
+2. Organization Scope adalah lapisan terpisah. Permission tidak menghapus kewajiban pemeriksaan scope.
+3. Scope kosong tetap berarti tidak ada akses.
+4. Akses tenant-wide harus eksplisit dan tidak boleh berasal dari scope kosong.
+5. Role Tenant tidak boleh digunakan oleh membership Tenant lain.
+6. Role sistem harus dilindungi ketika fitur pengelolaan Role tersedia.
+
+## Kesimpulan AUD-003
+
+Fondasi Role dan Permission sudah memiliki pemisahan dasar yang tepat: Role berada di bawah Tenant, sedangkan Permission merupakan katalog global. Pemeriksaan permission juga terikat pada membership Tenant aktif.
+
+Namun, otorisasi saat ini baru berada pada tingkat Tenant. Keputusan Default-Deny belum dapat ditegakkan sampai Organization Scope dan mekanisme tenant-wide access diterapkan. Aturan penggabungan Role yang terlihat pada kode adalah allow-union dan perlu dijadikan aturan eksplisit.
+
+Review ini bersifat statis. Migration belum dijalankan pada database development, dan belum dilakukan pengujian langsung constraint PostgreSQL.
