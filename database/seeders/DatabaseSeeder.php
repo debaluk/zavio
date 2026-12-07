@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(UnitOfMeasureSeeder::class);
+
         foreach ([
             ['HEALTH', 'Kesehatan'], ['RETAIL', 'Ritel'], ['MANUFACTURE', 'Manufaktur'],
             ['SERVICE', 'Jasa'], ['TRADING', 'Perdagangan'], ['DISTRIBUTION', 'Distribusi'],
