@@ -559,3 +559,45 @@ Hasil ini memvalidasi test suite yang tersedia pada environment development. Ini
 ## Batas audit
 
 Belum ada modul transaksi, laporan, export, pencarian, queue/job, atau storage terpisah yang dapat diaudit pada route web saat ini. Temuan AUD-002-05 (Entity nonaktif masih dapat menjadi induk BU), AUD-002-06 (status aktif/nonaktif belum dibedakan pada tampilan), dan AUD-002-07 (reliability upload logo) tetap terbuka.
+
+
+---
+
+# AUD-005 — Organization Configuration Database Stage 1
+
+- **Tanggal:** 2026-12-07
+- **Area:** Warehouse, Entity Configuration, Fiscal Calendar, Document Numbering
+- **Branch:** `main`
+- **Status:** Source implementation committed; execution validation pending.
+
+## Cakupan perubahan
+
+1. Menambahkan migration MIG-002 untuk tujuh tabel konfigurasi organisasi.
+2. Menambahkan composite unique key pada Business Unit agar referensi BU dapat divalidasi bersama Tenant dan Entity.
+3. Menambahkan tujuh Eloquent model beserta relasi dasar.
+4. Menambahkan `DocumentNumberGenerator` yang memakai transaksi, upsert, dan row lock untuk menaikkan counter.
+5. Menambahkan feature test untuk Warehouse tenant integrity, JSON settings, fiscal period entity integrity, dan penomoran dokumen.
+
+## Pemeriksaan desain
+
+- Warehouse hanya menyimpan `tenant_id` dan `business_unit_id`; Entity diturunkan melalui BU sehingga tidak ada duplikasi Entity ID.
+- Tahun buku dan periode akuntansi berada pada Entity, bukan BU.
+- Counter nomor dokumen dipisahkan menurut profile, scope key, dan period key.
+- Tahun reset tahunan mengikuti tahun kalender untuk baseline awal.
+- Logo tidak dibuat sebagai tabel baru karena kolom `logo_path` sudah ada pada Tenant, Entity, dan Business Unit.
+
+## Batas dan risiko yang masih perlu divalidasi
+
+1. Migration belum dijalankan pada SQLite atau PostgreSQL.
+2. Feature test baru belum dieksekusi; belum ada klaim test lulus.
+3. Perilaku counter bersamaan perlu diuji pada PostgreSQL karena SQLite in-memory bukan bukti concurrency PostgreSQL.
+4. Validasi rentang tanggal fiscal year dan accounting period harus dipastikan pada service/controller sebelum fitur input periode dibuka.
+5. Generator belum terintegrasi ke modul transaksi karena modul dokumen belum dibuat.
+
+## Referensi
+
+- Migration: `database/migrations/2026_12_07_000002_create_organization_configuration_tables.php`.
+- Models: Warehouse, EntitySetting, BusinessUnitSetting, FiscalYear, AccountingPeriod, NumberingProfile, DocumentSequence.
+- Service: `app/Services/Organization/DocumentNumberGenerator.php`.
+- Test: `tests/Feature/OrganizationConfigurationTest.php`.
+- Migration note: `docs/database/MIG-002_ORGANIZATION_CONFIGURATION.md`.
