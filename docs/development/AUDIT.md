@@ -610,3 +610,44 @@ Belum ada modul transaksi, laporan, export, pencarian, queue/job, atau storage t
 - **Perbaikan:** Mengganti referensi tersebut dengan import `App\\Models\\BusinessUnit` dan pemanggilan `BusinessUnit::create()`.
 - **Commit perbaikan:** `afc163e`.
 - **Status:** Source diperbaiki; workflow belum memberikan hasil ulang untuk commit perbaikan. Test tetap berstatus pending sampai dijalankan ulang.
+
+
+---
+
+# AUD-006 — Master Data Database Stage 2
+
+- **Tanggal:** 2026-12-07
+- **Area:** Master Data, Tenant Isolation, Units of Measure, Tax Reference
+- **Branch:** `main`
+- **Status:** Source implementation committed; execution validation pending.
+
+## Cakupan
+
+1. Migration MIG-003 untuk delapan tabel master data.
+2. Delapan model Eloquent.
+3. Seeder katalog UOM global.
+4. Relasi master data pada model Tenant.
+5. Feature test untuk tenant isolation, composite FK, UOM lintas Tenant, kode unik, dan tax code.
+
+## Review desain
+
+- Unit of Measure adalah katalog global platform; tidak membawa tenant_id.
+- Item Category dan Item dimiliki Tenant.
+- Customer dan Supplier Tenant-wide pada baseline.
+- Item UOM Conversion melekat pada Item dan menyimpan faktor konversi dengan presisi 8 desimal.
+- Tax Code adalah referensi kode/tarif; belum menjadi mesin perhitungan pajak.
+- Master data yang sudah digunakan transaksi nantinya harus dinonaktifkan, bukan dihapus fisik.
+
+## Risiko dan validasi terbuka
+
+1. MIG-002 dan MIG-003 belum dijalankan oleh assistant.
+2. Test feature belum dijalankan oleh assistant.
+3. PostgreSQL CHECK constraint untuk decimal places, conversion factor, tax rate, dan rentang tanggal perlu divalidasi pada PostgreSQL uji.
+4. Validasi item_type terhadap category.item_type dan pencegahan siklus kategori memerlukan service layer sebelum UI CRUD dibuat.
+5. Seed katalog UOM global perlu direview jika platform membutuhkan variasi satuan tambahan.
+
+## Referensi
+
+- Specification: `docs/database/STAGE_2_MASTER_DATA_v1.0.md`.
+- Migration: `database/migrations/2026_12_07_000003_create_master_data_tables.php`.
+- Test: `tests/Feature/MasterDataTest.php`.
