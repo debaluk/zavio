@@ -302,3 +302,31 @@ Mendokumentasikan desain layanan pusat `OrganizationAccess` untuk menegakkan Def
 
 **Referensi**
 - AUDIT.md — Catatan Implementasi Authorization Scope — Tahap Fondasi.
+
+
+### LOG-012 — Perbaikan PHP Namespace pada TenantUser
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.10
+- **Area:** Identity, Membership, Organization Scope
+- **Jenis:** Fixed / Test Support
+- **Branch:** `main`
+- **Status:** Source corrected; test rerun pending.
+
+**Ringkasan**
+Memperbaiki escaping backslash yang tidak valid pada namespace dan import statement model `TenantUser`.
+
+**Rincian**
+1. Mengubah namespace dari bentuk backslash ganda yang menyebabkan `ParseError` menjadi namespace PHP yang valid.
+2. Memperbaiki seluruh import statement pada file yang sama.
+3. Tidak mengubah relasi Membership, Role, Entity, atau Business Unit.
+4. Tidak mengubah migration maupun database.
+
+**Validasi**
+- Kegagalan sebelumnya terjadi saat PHP memuat `TenantUser.php`; seluruh lima test berhenti sebelum assertion.
+- Test `OrganizationAccessTest` perlu dijalankan ulang setelah perubahan ini.
+- Belum ada klaim bahwa test telah lulus.
+
+**Referensi**
+- Code commit: `1109c0070eba0035ea3a22007b29781fe1c31a1b`.
+- Audit: AUDIT.md — implementasi fondasi Authorization Scope.
