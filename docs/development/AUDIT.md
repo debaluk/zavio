@@ -513,3 +513,49 @@ Belum ada perubahan kode, migration, database, maupun test sebagai bagian dari r
 ### Gerbang sebelum integrasi
 
 Jalankan `php artisan test` dengan konfigurasi SQLite in-memory. Jika ada kegagalan, perbaiki sebelum mengintegrasikan service ke controller. Setelah test lolos, lanjutkan integrasi modul organisasi dan test HTTP untuk detail serta operasi tulis.
+
+
+---
+
+# AUD-004 — Audit Integrasi Organization Scope dan Status Database
+
+- **Tanggal:** 2026-12-07
+- **Area:** Organization Access, Organization UI, Route Coverage, Database Validation
+- **Branch:** `main`
+- **Status:** Review tahap awal selesai; satu temuan UI terbuka.
+
+## Ruang lingkup
+
+Review ulang terhadap `routes/web.php`, `DashboardController`, `OrganizationController`, `OrganizationAccess`, model Entity/BusinessUnit, dan halaman `organization.index` setelah integrasi scope.
+
+## Hasil pemeriksaan
+
+1. Route operasional yang tersedia saat ini baru mencakup Dashboard dan pengelolaan organisasi (daftar, update identitas Tenant, tambah Entity, tambah Business Unit). Belum ditemukan route modul transaksi, laporan, export, pencarian, atau background job pada route web saat ini. Area tersebut tetap harus diaudit ketika modulnya ditambahkan.
+2. Daftar Entity pada halaman organisasi telah memakai `OrganizationAccess::entitiesQuery()`.
+3. Pembuatan Business Unit memvalidasi Entity tujuan melalui query Entity dalam scope Membership.
+4. Perubahan identitas Tenant dan pembuatan Entity mensyaratkan tenant-wide access, selain permission tindakan.
+5. Dashboard Tenant hanya menampilkan Tenant aktif dari TenantContext; dashboard Platform menampilkan agregat Tenant untuk Control Plane.
+
+### AUD-004-01 — Assignment Business Unit saja belum terakomodasi pada halaman organisasi
+- **Risiko:** Sedang.
+- **Kondisi:** `OrganizationAccess::businessUnitsQuery()` dan pemeriksaan objek mendukung assignment BU-only. Namun, `OrganizationController::index()` hanya mengirim Entity dari `entitiesQuery()`, sedangkan view menampilkan BU melalui relasi bertingkat di bawah Entity.
+- **Dampak:** Membership yang hanya diberi assignment Business Unit tidak memperoleh Entity induk (sesuai keputusan scope) dan halaman organisasi tidak memiliki daftar khusus untuk menampilkan BU yang ditetapkan. Akibatnya, akses BU-only belum dapat digunakan melalui halaman ini.
+- **Rekomendasi:** Sediakan bagian/daftar Business Unit tersendiri berdasarkan `businessUnitsQuery()`, dengan identitas Entity induk ditampilkan secara terbatas tanpa membuka data tingkat Entity. Tetap pisahkan permission tindakan dari scope.
+- **Status:** Open — perlu implementasi UI dan feature test.
+
+## Catatan validasi database dan test
+
+Migration `2026_12_07_000001_create_zavio_foundation_tables` telah dijalankan pada development database oleh pengguna dan berstatus `[1] Ran` pada `php artisan migrate:status`.
+
+Pengguna menjalankan `php artisan test` setelah migration:
+- TenantContextTest: 2 test lulus.
+- AuthenticationTest: 7 test lulus.
+- OrganizationAccessTest: 5 test lulus.
+- OrganizationManagementTest: 3 test lulus.
+- Total: **17 test lulus, 48 assertions**.
+
+Hasil ini memvalidasi test suite yang tersedia pada environment development. Ini bukan bukti bahwa seluruh skenario authorization di semua modul telah tercakup.
+
+## Batas audit
+
+Belum ada modul transaksi, laporan, export, pencarian, queue/job, atau storage terpisah yang dapat diaudit pada route web saat ini. Temuan AUD-002-05 (Entity nonaktif masih dapat menjadi induk BU), AUD-002-06 (status aktif/nonaktif belum dibedakan pada tampilan), dan AUD-002-07 (reliability upload logo) tetap terbuka.
