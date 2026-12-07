@@ -6,6 +6,11 @@
 - **Status:** Source committed; belum dijalankan pada database.
 - **Specification:** `STAGE_3_ACCOUNTING_CORE_v1.0.md`
 
+## Perubahan tabel yang sudah ada
+
+- Menambahkan composite unique key `accounting_periods_tenant_entity_id_unique` pada `accounting_periods(tenant_id, entity_id, id)` sebagai candidate key untuk FK Journal Entry ke Accounting Period.
+- Rollback MIG-004 menghapus unique key tersebut setelah tabel Accounting Core dihapus.
+
 ## Tabel baru
 
 1. `accounts` — COA operasional per Entity.
@@ -39,6 +44,11 @@
 Delapan model: Account, AccountMapping, JournalEntry, JournalLine, JournalReversal, AccountPeriodBalance, GroupAccount, GroupAccountMapping.
 
 Relasi ditambahkan pada Entity, Tenant, dan AccountingPeriod.
+
+## Validasi CI
+
+- Workflow CI run 166 berhasil: PHPUnit command dan frontend asset build selesai dengan exit code sukses.
+- PHPUnit melaporkan 32 warnings karena file `.env` tidak tersedia pada runner; warning ini perlu ditangani pada konfigurasi CI terpisah. Tidak ada test failure pada run tersebut.
 
 ## Batas dan validasi
 
