@@ -28,6 +28,7 @@ class TenantUser extends Model
     public function businessUnits()
     {
         return $this->belongsToMany(BusinessUnit::class, 'tenant_user_business_units', 'tenant_user_id', 'business_unit_id')
-            ->withPivot('tenant_id');
+            ->withPivot('tenant_id')
+            ->wherePivot('tenant_id', $this->tenant_id);
     }
 }
