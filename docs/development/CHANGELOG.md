@@ -163,3 +163,28 @@ Melakukan review statis terhadap model Role, Permission, TenantUser, pemeriksaan
 - Testing: belum ada test baru; pengujian PostgreSQL menunggu migration.
 - Code: tidak ada perubahan.
 - Git branch: `main`.
+
+
+---
+
+### LOG-007 — Keputusan Allow-Union untuk Permission
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.5
+- **Area:** Authorization, Role & Permission
+- **Jenis:** Architecture Decision / Documentation
+- **Branch:** `main`
+- **Status:** Decision approved; implementation pending.
+
+**Keputusan**
+1. Permission dari beberapa Role dalam satu Membership Tenant digabungkan dengan aturan Allow-Union.
+2. Permission terpenuhi jika minimal satu Role aktif memberikan permission tersebut.
+3. Tidak ada deny atau prioritas antar-Role pada baseline.
+4. Allow-Union tidak memperluas Organization Scope.
+5. Pemeriksaan scope Entity/Business Unit tetap mengikuti prinsip Default-Deny.
+6. Akses tenant-wide harus eksplisit.
+
+**Referensi**
+- Audit: AUD-003, bagian rekomendasi aturan authorization.
+- Code: belum ada perubahan.
+- Git branch: `main`.
