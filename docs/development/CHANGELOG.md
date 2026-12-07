@@ -697,3 +697,24 @@ Deklarasi unique `(tenant_id, id)` dan `(tenant_id, code)` dipindahkan sebelum s
 MIG-002 berhasil. MIG-003 gagal dan MIG-004 belum dijalankan. Kondisi tabel hasil percobaan perlu diverifikasi sebelum mengulang migration. Tidak ada migration rollback atau eksekusi ulang yang dilakukan oleh assistant.
 
 **Referensi:** AUD-010; MIG-003.
+
+### LOG-027 — Perbaikan Urutan Composite Key MIG-004
+
+### LOG-027 — Perbaikan Urutan Composite Key MIG-004
+
+- **Tanggal:** 2026-12-07
+- **Area:** Database / Accounting Core / PostgreSQL
+- **Jenis:** Bug Fix / Migration
+- **Branch:** `main`
+- **Status:** Source diperbaiki; menunggu verifikasi dan eksekusi ulang oleh pengguna.
+
+**Temuan**
+Percobaan MIG-004 gagal karena self-referencing FK pada `accounts` dibuat sebelum unique constraint komposit `(tenant_id, entity_id, id)`. Pemeriksaan juga menemukan urutan serupa pada `group_accounts`.
+
+**Perubahan**
+Unique composite keys pada kedua tabel dipindahkan sebelum deklarasi self-referencing FK. Bentuk relasi dan kebijakan `RESTRICT` tetap dipertahankan.
+
+**Dampak database**
+MIG-003 berhasil pada percobaan kedua. MIG-004 gagal dan belum tercatat berhasil. Kondisi tabel hasil percobaan perlu diverifikasi sebelum retry. Tidak ada rollback atau eksekusi migration yang dilakukan oleh assistant.
+
+**Referensi:** AUD-011; MIG-004.
