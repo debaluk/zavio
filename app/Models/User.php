@@ -32,15 +32,22 @@ class User extends Authenticatable
 
     public function hasTenantAccess(string $tenantId): bool
     {
-        if ($this->is_platform_admin) return true;
+        if (! $this->is_active || $this->is_platform_admin) {
+            return false;
+        }
 
-        return $this->tenants()->where('tenants.id', $tenantId)
-            ->wherePivot('is_active', true)->exists();
+        return $this->tenants()
+            ->where('tenants.id', $tenantId)
+            ->where('tenants.status', 'active')
+            ->wherePivot('is_active', true)
+            ->exists();
     }
 
     public function hasPermission(string $permission, string $tenantId): bool
     {
-        if ($this->is_platform_admin) return true;
+        if (! $this->is_active || $this->is_platform_admin) {
+            return false;
+        }
 
         return TenantUser::query()
             ->where('tenant_id', $tenantId)
