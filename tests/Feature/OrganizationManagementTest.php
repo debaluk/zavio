@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\BusinessType;
 use App\Models\Entity;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\Tenant;
+use App\Models\TenantUser;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -13,13 +16,15 @@ class OrganizationManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_platform_manager_can_create_entity_and_business_unit_in_selected_tenant(): void
+    public function test_tenant_member_with_permissions_can_create_entity_and_business_unit(): void
     {
-        $admin = User::factory()->create(['is_platform_admin' => true]);
+        $user = User::factory()->create();
         $tenant = Tenant::create(['name' => 'Tenant Utama', 'slug' => 'tenant-utama', 'status' => 'active']);
+        $this->grantOrganizationPermissions($user, $tenant);
+
         $type = BusinessType::create(['code' => 'RETAIL', 'name' => 'Ritel', 'is_active' => true]);
 
-        $this->actingAs($admin)->withSession(['active_tenant_id' => $tenant->id])
+        $this->actingAs($user)->withSession(['active_tenant_id' => $tenant->id])
             ->get('/app/organisasi')->assertOk();
 
         $this->post('/app/organisasi/entities', [
@@ -45,13 +50,15 @@ class OrganizationManagementTest extends TestCase
 
     public function test_business_unit_cannot_be_created_under_an_entity_from_another_tenant(): void
     {
-        $admin = User::factory()->create(['is_platform_admin' => true]);
+        $user = User::factory()->create();
         $tenantA = Tenant::create(['name' => 'Tenant A', 'slug' => 'tenant-a', 'status' => 'active']);
         $tenantB = Tenant::create(['name' => 'Tenant B', 'slug' => 'tenant-b', 'status' => 'active']);
+        $this->grantOrganizationPermissions($user, $tenantA);
+
         $entityB = Entity::create(['tenant_id' => $tenantB->id, 'code' => 'ENTITY-B', 'name' => 'Entity B']);
         $type = BusinessType::create(['code' => 'SERVICE', 'name' => 'Jasa', 'is_active' => true]);
 
-        $this->actingAs($admin)->withSession(['active_tenant_id' => $tenantA->id])
+        $this->actingAs($user)->withSession(['active_tenant_id' => $tenantA->id])
             ->post('/app/organisasi/business-units', [
                 'entity_id' => $entityB->id,
                 'business_type_id' => $type->id,
@@ -61,5 +68,35 @@ class OrganizationManagementTest extends TestCase
             ->assertSessionHasErrors('entity_id');
 
         $this->assertDatabaseMissing('business_units', ['code' => 'UNIT-X']);
+    }
+
+    private function grantOrganizationPermissions(User $user, Tenant $tenant): void
+    {
+        $membership = TenantUser::create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $user->id,
+            'is_active' => true,
+        ]);
+
+        $role = Role::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Pengelola Organisasi',
+            'key' => 'organization-manager',
+        ]);
+
+        $viewPermission = Permission::create([
+            'key' => 'organization.view',
+            'name' => 'Lihat Organisasi',
+            'module' => 'organization',
+        ]);
+
+        $managePermission = Permission::create([
+            'key' => 'organization.manage',
+            'name' => 'Kelola Organisasi',
+            'module' => 'organization',
+        ]);
+
+        $role->permissions()->attach([$viewPermission->id, $managePermission->id]);
+        $membership->roles()->attach($role->id, ['tenant_id' => $tenant->id]);
     }
 }
