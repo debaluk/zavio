@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
         foreach ([
             ['organization.view', 'Lihat organisasi', 'organization'],
             ['organization.manage', 'Kelola organisasi', 'organization'],
+            ['organization.scope.tenant', 'Akses seluruh organisasi dalam Tenant', 'organization'],
             ['users.view', 'Lihat pengguna', 'identity'],
             ['users.manage', 'Kelola pengguna', 'identity'],
             ['roles.manage', 'Kelola role dan hak akses', 'identity'],
