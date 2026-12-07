@@ -59,3 +59,16 @@ Relasi ditambahkan pada Entity, Tenant, dan AccountingPeriod.
 - PostgreSQL CHECK constraints dan locking wajib diuji pada PostgreSQL test database.
 - Feature test belum dijalankan oleh assistant.
 - Migration belum dijalankan oleh assistant.
+
+
+## Kebijakan penghapusan Entity — perlindungan Accounting Core
+
+Foreign key langsung dari tabel berikut ke `entities` menggunakan `ON DELETE RESTRICT`:
+
+- `accounts` — melindungi COA operasional Entity.
+- `account_mappings` — melindungi konfigurasi pemetaan akun yang terkait Entity.
+- `journal_entries` — melindungi ledger/jurnal Entity.
+
+Dengan demikian Entity tidak dapat dihapus secara fisik selama masih memiliki COA, mapping akun, atau jurnal. Data transaksi dan akuntansi dipertahankan; Entity yang tidak digunakan harus dinonaktifkan, bukan dihapus.
+
+Perubahan ini disetujui sebelum MIG-004 dijalankan pada database development.
