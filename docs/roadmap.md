@@ -10,7 +10,8 @@ Fondasi platform bukan berarti seluruh ERP sudah selesai. Pembangunan dilakukan 
 - [x] Skema Entity, Business Type, Business Unit
 - [x] Skema role/permission dan middleware dasar
 - [x] UI shell awal
-- [ ] CRUD tenant, Entity, Business Unit
+- [x] UI awal untuk membuat Entity/Business Unit dan mengunggah logo Tenant/Entity/BU
+- [ ] CRUD lengkap: edit, nonaktifkan, dan audit perubahan organisasi
 - [ ] CRUD user, role, permission dan lingkup akses
 - [ ] Policy dan test isolasi tenant menyeluruh
 
