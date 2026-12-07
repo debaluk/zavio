@@ -106,7 +106,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id', 'journal_entry_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('journal_entries')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'account_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('accounts')
                 ->restrictOnDelete();
