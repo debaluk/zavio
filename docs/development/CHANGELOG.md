@@ -55,7 +55,7 @@ Menetapkan pola pengendalian pengembangan ZAVIO berdasarkan tiga catatan wajib: 
 - **Area:** Identity, Tenant Isolation, Authorization
 - **Jenis:** Fixed / Security / Tests / Documentation
 - **Branch:** `main`
-- **Status:** Implemented — automated tests added; execution on development server pending.
+- **Status:** Implemented and verified — 11 tests passed (22 assertions) on development server.
 
 **Ringkasan**
 
@@ -72,6 +72,38 @@ Menerapkan keputusan bahwa Platform Admin hanya mengelola Control Plane dan tida
 
 **Referensi**
 - Migration: tidak ada.
-- Audit: AUD-001.
-- Testing: test baru ditambahkan; hasil eksekusi belum diverifikasi pada server.
-- Commit: dicatat setelah commit aktual diverifikasi.
+- Audit: AUD-001; remediation test lulus.
+- Testing: `php artisan test` — 11 tests passed, 22 assertions.
+- Code commit: `9f3795c` (remediasi akses Tenant).
+- Git branch: `main`.
+
+---
+
+### LOG-004 — Audit Tenant dan Organization Foundation
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.2
+- **Area:** Tenant, Membership, Entity, Business Unit
+- **Jenis:** Audit / Documentation
+- **Branch:** `main`
+- **Status:** Review recorded; findings open for policy decisions and remediation.
+
+**Ringkasan**
+
+Melakukan review statis terhadap model, migration, relasi organisasi, dan controller untuk memastikan pemisahan Tenant serta menilai kesiapan pembatasan akses Entity dan Business Unit.
+
+**Rincian**
+1. Memverifikasi adanya composite foreign key yang memastikan Business Unit dan Entity berada dalam Tenant yang sama.
+2. Memverifikasi uniqueness constraint kode Entity per Tenant dan kode Business Unit per Entity.
+3. Memverifikasi composite foreign key pada assignment Role terhadap Membership dan Tenant.
+4. Mencatat bahwa tabel scope Entity/Business Unit sudah tersedia, tetapi belum diterapkan pada authorization dan query.
+5. Mencatat validasi pembuatan Business Unit yang belum menolak Entity nonaktif.
+6. Mencatat kebutuhan pembedaan tampilan data aktif dan nonaktif.
+7. Mencatat risiko reliability pada alur penyimpanan logo lintas database dan file storage.
+
+**Referensi**
+- Migration: `2026_12_07_000001_create_zavio_foundation_tables.php` (review statis; belum dijalankan).
+- Audit: AUD-002.
+- Testing: validasi database belum dilakukan karena migration belum dijalankan.
+- Audit document commit: `9a9074a`.
+- Git branch: `main`.
