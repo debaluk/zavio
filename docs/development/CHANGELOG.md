@@ -647,3 +647,32 @@ Entity tidak boleh dihapus secara fisik selama masih memiliki tahun buku, period
 **Referensi**
 - `docs/database/MIG-002_ORGANIZATION_CONFIGURATION.md`.
 - `docs/database/MIG-004_ACCOUNTING_CORE.md`.
+
+---
+
+### LOG-025 — Penguatan Proteksi Penghapusan Histori Akuntansi
+
+- **Tanggal:** 2026-12-07
+- **Area:** Database Integrity / Fiscal Calendar / Accounting Core / Consolidation
+- **Jenis:** Fixed / Database Constraint / Tests / Documentation
+- **Branch:** `main`
+- **Status:** Source diperbarui; test dan validasi PostgreSQL menunggu dijalankan setelah pull.
+
+**Perubahan**
+1. MIG-002 mengubah relasi `accounting_periods → fiscal_years` menjadi `ON DELETE RESTRICT`.
+2. MIG-004 mengubah relasi `journal_lines → journal_entries` menjadi `RESTRICT`.
+3. MIG-004 mengubah kedua relasi `journal_reversals → journal_entries` menjadi `RESTRICT`.
+4. MIG-004 mengubah relasi `account_period_balances → accounting_periods` menjadi `RESTRICT`.
+5. MIG-004 mengubah relasi `group_account_mappings → accounts` menjadi `RESTRICT`.
+6. Menambahkan test untuk memastikan Fiscal Year, Journal Entry, Accounting Period, dan Account tidak dapat dihapus ketika masih memiliki dependensi histori terkait.
+
+**Dampak operasional**
+- Penghapusan draft atau cache yang memang diperbolehkan harus dilakukan eksplisit melalui service yang memeriksa status dan dependensi.
+- Histori posted/reversed tidak boleh dihapus; koreksi dilakukan melalui reversal atau jurnal penyesuaian.
+- Tidak ada migration yang dijalankan dan database development pengguna tidak diubah.
+
+**Referensi**
+- Migration: MIG-002 dan MIG-004.
+- Specification: STAGE_1_ORGANIZATION_CONFIGURATION_v1.0.md dan STAGE_3_ACCOUNTING_CORE_v1.0.md.
+- Audit: AUD-009.
+- Tests: OrganizationConfigurationTest dan AccountingCoreTest.
