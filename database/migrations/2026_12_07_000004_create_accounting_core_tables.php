@@ -134,7 +134,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'reversal_journal_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('journal_entries')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
 
             $table->unique('original_journal_id');
             $table->unique('reversal_journal_id');
