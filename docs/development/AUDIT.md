@@ -690,6 +690,7 @@ Belum ada modul transaksi, laporan, export, pencarian, queue/job, atau storage t
 6. Account Period Balance belum memiliki rebuild service; tabel disediakan sebagai cache dan belum menjadi bagian dari posting.
 7. Auto-journal dari Sales, Purchasing, Inventory, Finance, dan AR/AP belum termasuk.
 8. Model events melindungi perubahan melalui Eloquent; akses SQL langsung tetap berada di luar perlindungan model dan harus dibatasi melalui hak akses database serta service layer.
+9. CI menemukan dan membantu memperbaiki dua masalah integrasi: UnitOfMeasure perlu memetakan nama tabel `units_of_measure`, dan Accounting Period memerlukan candidate key komposit untuk referensi Journal Entry. Kedua koreksi sudah masuk MIG-004/source.
 
 ## Referensi
 
@@ -708,7 +709,7 @@ Belum ada modul transaksi, laporan, export, pencarian, queue/job, atau storage t
 - **Tanggal:** 2026-12-07
 - **Area:** Entity COA, General Journal, Reversal, Group COA
 - **Branch:** `main`
-- **Status:** Source implementation committed; CI validation in progress.
+- **Status:** Source committed; CI run 166 succeeded with warnings; PostgreSQL validation pending.
 
 ## Cakupan
 
@@ -730,8 +731,8 @@ Belum ada modul transaksi, laporan, export, pencarian, queue/job, atau storage t
 
 ## Risiko dan validasi terbuka
 
-1. Migration belum dijalankan pada SQLite/PostgreSQL.
-2. CI untuk source pada commit `31457b3` sedang berjalan; hasil belum tersedia saat catatan ini dibuat.
+1. Migration belum dijalankan pada database development/production.
+2. CI run 166 berhasil untuk test command dan frontend build, tetapi PHPUnit mengeluarkan 32 warnings karena file `.env` tidak tersedia pada runner.
 3. PostgreSQL CHECK constraints, composite FK, dan row locking harus divalidasi pada PostgreSQL test database.
 4. Siklus hierarki COA lebih dari satu tingkat harus dicegah oleh service sebelum UI CRUD dibuat.
 5. Effective date overlap pada Group Account Mapping perlu validasi service.
