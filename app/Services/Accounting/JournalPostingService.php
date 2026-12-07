@@ -2,6 +2,7 @@
 
 namespace App\Services\Accounting;
 
+use App\Models\Account;
 use App\Models\AccountingPeriod;
 use App\Models\BusinessUnit;
 use App\Models\Entity;
@@ -106,6 +107,7 @@ final class JournalPostingService
                     ->whereIn('id', $unitIds)
                     ->where('is_active', true)
                     ->lockForUpdate()
+                    ->get(['id'])
                     ->count();
 
                 if ($validUnits !== $unitIds->count()) {
