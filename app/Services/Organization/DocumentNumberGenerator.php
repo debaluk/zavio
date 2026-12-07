@@ -68,6 +68,14 @@ final class DocumentNumberGenerator
             throw new InvalidArgumentException('Business Unit wajib karena format nomor memuat kode BU.');
         }
 
+        preg_match_all('/\\{([^}]+)\\}/', $profile->format_pattern, $matches);
+        $supportedTokens = ['YYYY', 'MM', 'TYPE', 'ENTITY', 'BU', 'SEQ'];
+        foreach ($matches[1] as $token) {
+            if (! in_array($token, $supportedTokens, true)) {
+                throw new InvalidArgumentException('Format nomor mengandung token yang tidak didukung: '.$token);
+            }
+        }
+
         $scopeKey = $profile->numbering_scope === 'business_unit'
             ? $businessUnit->id
             : 'ENTITY';
