@@ -24,5 +24,15 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('app')->name('app.')->middleware('tenant.context')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'app'])->name('dashboard');
+
+        Route::prefix('/organisasi')->name('organization.')->middleware('tenant.permission:organization.view')->group(function () {
+            Route::get('/', [OrganizationController::class, 'index'])->name('index');
+            Route::patch('/tenant', [OrganizationController::class, 'updateTenant'])
+                ->middleware('tenant.permission:organization.manage')->name('tenant.update');
+            Route::post('/entities', [OrganizationController::class, 'storeEntity'])
+                ->middleware('tenant.permission:organization.manage')->name('entities.store');
+            Route::post('/business-units', [OrganizationController::class, 'storeBusinessUnit'])
+                ->middleware('tenant.permission:organization.manage')->name('business-units.store');
+        });
     });
 });
