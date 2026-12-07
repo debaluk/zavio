@@ -718,4 +718,4 @@ Melakukan pemeriksaan ulang MIG-004 bersama MIG-001 sampai MIG-003, spesifikasi 
 - Specification: `docs/database/STAGE_3_ACCOUNTING_CORE_v1.0.md`.
 - Migration note: `docs/database/MIG-004_ACCOUNTING_CORE.md`.
 - Audit: AUD-012.
-- Git commit: commit yang memuat entri LOG-028 ini.
+- Git commit audit: `c5905aa4c21664cd5812da978ca60f1177886de2`.
