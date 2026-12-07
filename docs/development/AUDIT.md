@@ -258,7 +258,7 @@ Keputusan ini menjadi standar penggabungan Permission ZAVIO dan dasar implementa
 ## Rancangan Authorization — Tenant-Wide Access dan Pewarisan Organization Scope
 
 - **Tanggal:** 2026-12-07
-- **Status:** Usulan desain untuk persetujuan; belum menjadi implementasi.
+- **Status:** Disetujui sebagai keputusan arsitektur; belum diimplementasikan.
 - **Dasar:** Keputusan Default-Deny (AUD-002) dan Allow-Union (AUD-003).
 
 ### A. Prinsip pemisahan
@@ -322,10 +322,14 @@ Role tetap menjadi pemberi Permission. Scope tidak disimpan per Role pada baseli
 - Model Role saat ini belum memiliki flag `is_active`; istilah Allow-Union untuk baseline berarti union atas Role yang terpasang pada Membership aktif. Status Role terpisah belum tersedia.
 - Status aktif/nonaktif Entity dan Business Unit merupakan kontrol operasional terpisah dari hak scope.
 
-### H. Hal yang perlu disetujui
+### H. Keputusan yang disetujui
 
-1. Apakah permission khusus `organization.scope.tenant` diterima sebagai mekanisme Tenant-Wide Access?
-2. Apakah assignment Entity otomatis mencakup seluruh Business Unit di bawahnya, termasuk unit yang dibuat kemudian?
-3. Apakah assignment Business Unit saja dibatasi pada transaksi operasional unit dan tidak memberikan akses ke COA/data keuangan tingkat Entity?
+Pada 2026-12-07, ketiga aturan berikut disetujui sebagai baseline arsitektur:
 
-Belum ada perubahan migration, model, middleware, controller, atau test sebagai bagian dari rancangan ini.
+1. **Tenant-Wide Access:** menggunakan permission khusus `organization.scope.tenant` sebagai representasi eksplisit akses seluruh organisasi dalam satu Tenant. Permission ini memperluas scope organisasi, tetapi tidak menggantikan permission tindakan.
+2. **Pewarisan Entity:** assignment Entity otomatis mencakup seluruh Business Unit di bawahnya, termasuk Business Unit yang dibuat kemudian.
+3. **Scope Business Unit:** assignment Business Unit saja hanya memberikan akses ke Business Unit tersebut. Assignment ini tidak memberikan akses ke COA atau data keuangan tingkat Entity.
+
+Ketentuan pendukung tetap berlaku: scope disimpan pada Membership, beberapa assignment scope digabungkan dengan union, scope kosong berarti tidak ada akses, dan seluruh operasi baca/tulis harus menerapkan scope.
+
+Belum ada perubahan migration, model, middleware, controller, atau test sebagai bagian dari keputusan ini.
