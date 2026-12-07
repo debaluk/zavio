@@ -17,4 +17,8 @@ class Entity extends Model
     public function settings() { return $this->hasMany(EntitySetting::class); }
     public function fiscalYears() { return $this->hasMany(FiscalYear::class); }
     public function numberingProfiles() { return $this->hasMany(NumberingProfile::class); }
+    public function accounts() { return $this->hasMany(Account::class); }
+    public function accountMappings() { return $this->hasMany(AccountMapping::class); }
+    public function journalEntries() { return $this->hasMany(JournalEntry::class); }
+    public function groupAccountMappings() { return $this->hasMany(GroupAccountMapping::class); }
 }
