@@ -34,12 +34,15 @@ return new class extends Migration
             $table->foreign(['tenant_id', 'entity_id'])
                 ->references(['tenant_id', 'id'])->on('entities')
                 ->restrictOnDelete();
+
+            // Create the composite candidate key before self-referencing FKs
+            // and before other tables reference this tenant/entity-scoped ID.
+            $table->unique(['tenant_id', 'entity_id', 'id']);
+            $table->unique(['entity_id', 'code']);
+
             $table->foreign(['tenant_id', 'entity_id', 'parent_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('accounts')
                 ->restrictOnDelete();
-
-            $table->unique(['entity_id', 'code']);
-            $table->unique(['tenant_id', 'entity_id', 'id']);
             $table->index(['tenant_id', 'entity_id', 'account_type', 'is_active']);
         });
 
@@ -186,12 +189,13 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
+            // The composite referenced key must exist before the self FK.
+            $table->unique(['tenant_id', 'id']);
+            $table->unique(['tenant_id', 'code']);
+
             $table->foreign(['tenant_id', 'parent_id'])
                 ->references(['tenant_id', 'id'])->on('group_accounts')
                 ->restrictOnDelete();
-
-            $table->unique(['tenant_id', 'code']);
-            $table->unique(['tenant_id', 'id']);
         });
 
         Schema::create('group_account_mappings', function (Blueprint $table) {
