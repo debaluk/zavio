@@ -132,3 +132,34 @@ Melakukan review statis terhadap model, migration, relasi organisasi, dan contro
 - Migration: belum ada perubahan.
 - Code: belum ada perubahan.
 - Git branch: `main`.
+
+
+---
+
+### LOG-006 — Audit Role & Permission
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.4
+- **Area:** Identity, Membership, Role, Permission, Organization Scope
+- **Jenis:** Audit / Documentation
+- **Branch:** `main`
+- **Status:** Review recorded; findings open.
+
+**Ringkasan**
+Melakukan review statis terhadap model Role, Permission, TenantUser, pemeriksaan permission, middleware, migration, dan test yang tersedia.
+
+**Temuan utama**
+1. Role sudah terikat pada Tenant dengan composite foreign key pada assignment membership-role.
+2. Permission merupakan katalog global, sedangkan Role dimiliki Tenant.
+3. Pemeriksaan permission saat ini hanya pada tingkat Tenant dan belum menerapkan Organization Scope.
+4. Belum ada representasi eksplisit untuk akses tenant-wide sesuai keputusan Default-Deny.
+5. Kode saat ini menggabungkan permission beberapa Role dengan aturan allow-union.
+6. Flag `is_system` belum disertai proteksi pengelolaan Role sistem pada objek yang direview.
+7. Test negatif integritas Role lintas Tenant belum tersedia.
+
+**Referensi**
+- Audit: AUD-003.
+- Migration: `2026_12_07_000001_create_zavio_foundation_tables.php` (review statis; belum dijalankan).
+- Testing: belum ada test baru; pengujian PostgreSQL menunggu migration.
+- Code: tidak ada perubahan.
+- Git branch: `main`.
