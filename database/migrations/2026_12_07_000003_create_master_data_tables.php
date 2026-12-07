@@ -30,12 +30,14 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
+            // PostgreSQL requires the referenced composite key to be unique
+            // before creating the self-referencing foreign key.
+            $table->unique(['tenant_id', 'id']);
+            $table->unique(['tenant_id', 'code']);
+
             $table->foreign(['tenant_id', 'parent_id'])
                 ->references(['tenant_id', 'id'])->on('item_categories')
                 ->cascadeOnDelete();
-
-            $table->unique(['tenant_id', 'code']);
-            $table->unique(['tenant_id', 'id']);
             $table->index(['tenant_id', 'parent_id', 'is_active']);
         });
 
