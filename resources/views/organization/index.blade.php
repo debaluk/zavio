@@ -7,6 +7,13 @@
         <p class="mt-2 text-sm text-slate-500">Kelola identitas organisasi, badan usaha, dan unit operasional.</p>
     </div>
 
+    @if($errors->any())
+        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <p class="font-semibold">Periksa kembali data yang dimasukkan:</p>
+            <ul class="mt-1 list-inside list-disc">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        </div>
+    @endif
+
     <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-6">
         <h2 class="font-semibold">Identitas organisasi</h2>
         <p class="mt-1 text-sm text-slate-500">Logo organisasi digunakan sebagai identitas umum dan kop laporan konsolidasi.</p>
