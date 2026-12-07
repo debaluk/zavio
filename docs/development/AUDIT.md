@@ -333,3 +333,150 @@ Pada 2026-12-07, ketiga aturan berikut disetujui sebagai baseline arsitektur:
 Ketentuan pendukung tetap berlaku: scope disimpan pada Membership, beberapa assignment scope digabungkan dengan union, scope kosong berarti tidak ada akses, dan seluruh operasi baca/tulis harus menerapkan scope.
 
 Belum ada perubahan migration, model, middleware, controller, atau test sebagai bagian dari keputusan ini.
+
+
+---
+
+# Rancangan Teknis — Authorization Scope Service
+
+- **Tanggal:** 2026-12-07
+- **Status:** Rancangan teknis; belum diimplementasikan.
+- **Branch:** `main`
+- **Dasar keputusan:** Default-Deny, Allow-Union, Tenant-Wide Access, Entity inheritance, dan BU-only scope.
+
+## 1. Tujuan
+
+Menyediakan satu mekanisme konsisten untuk memutuskan apakah Membership Tenant boleh membaca atau mengubah data pada tingkat Tenant, Entity, atau Business Unit. Implementasi harus mudah dipakai lintas modul dan tidak menggantungkan keamanan pada UI.
+
+## 2. Komponen yang diusulkan
+
+### 2.1 Authorization Scope Service
+
+Usulan kelas: `App\\Support\\Authorization\\OrganizationAccess`
+
+Tanggung jawab:
+- Mengambil Membership aktif milik user pada TenantContext.
+- Memeriksa permission tindakan dengan aturan Allow-Union.
+- Memeriksa apakah Membership memiliki permission khusus `organization.scope.tenant`.
+- Menghasilkan query Entity dan Business Unit yang terlihat oleh Membership.
+- Memvalidasi akses ke Entity atau Business Unit tertentu.
+- Memutuskan apakah Membership boleh mengakses data tingkat Entity.
+
+Service harus menerima konteks Tenant/Membership yang sudah tervalidasi; jangan menerima tenant ID dari request sebagai sumber otorisasi.
+
+### 2.2 Tenant Membership sebagai sumber scope
+
+Scope dibaca dari:
+- `tenant_user_entities`
+- `tenant_user_business_units`
+
+Role hanya menjadi sumber permission. Assignment organisasi tetap berada pada Membership, sehingga penambahan atau penghapusan Role tidak mengubah daftar organisasi yang ditetapkan kepada Membership.
+
+### 2.3 Integrasi dengan Permission
+
+`User::hasPermission()` tetap dapat menjadi pemeriksaan permission tingkat Tenant. Service scope memanggil pemeriksaan permission tersebut untuk permission tindakan dan permission khusus tenant-wide.
+
+Pemeriksaan permission tindakan dan pemeriksaan scope wajib keduanya terpenuhi. Permission `organization.scope.tenant` bukan pengganti `organization.view`, `organization.manage`, atau permission modul lainnya.
+
+## 3. Aturan resolusi scope
+
+### Entity
+
+Membership boleh mengakses Entity jika:
+- memiliki permission tenant-wide; atau
+- Entity terdapat pada assignment `tenant_user_entities`.
+
+### Business Unit
+
+Membership boleh mengakses Business Unit jika:
+- memiliki permission tenant-wide; atau
+- Business Unit berada di bawah Entity yang ditetapkan pada `tenant_user_entities`; atau
+- Business Unit terdapat pada assignment `tenant_user_business_units`.
+
+### Data tingkat Entity
+
+Membership boleh mengakses data tingkat Entity jika:
+- memiliki permission tenant-wide; atau
+- Entity tersebut ditetapkan langsung pada `tenant_user_entities`.
+
+Assignment BU saja tidak memenuhi syarat ini. Ini termasuk COA dan data keuangan bersama pada tingkat Entity.
+
+### Scope kosong
+
+Jika tidak ada tenant-wide permission dan tidak ada assignment Entity/BU, query hasilnya kosong dan akses ke objek tertentu ditolak.
+
+## 4. Kontrak API service yang diusulkan
+
+Nama method bersifat rancangan dan dapat disesuaikan ketika implementasi dimulai.
+
+| Method | Fungsi |
+|---|---|
+| `membership()` | Mengambil Membership aktif pada TenantContext |
+| `hasTenantWideAccess()` | Memeriksa permission `organization.scope.tenant` |
+| `entitiesQuery()` | Query Entity yang dapat diakses |
+| `businessUnitsQuery()` | Query BU yang dapat diakses |
+| `canAccessEntity(Entity $entity)` | Memeriksa akses ke Entity |
+| `canAccessBusinessUnit(BusinessUnit $unit)` | Memeriksa akses ke BU |
+| `canAccessEntityData(Entity $entity)` | Memeriksa akses data tingkat Entity |
+| `requireEntity(Entity $entity)` | Menolak akses bila Entity di luar scope |
+| `requireBusinessUnit(BusinessUnit $unit)` | Menolak akses bila BU di luar scope |
+
+Query harus selalu menyertakan TenantContext sebagai batas awal. Relasi atau objek dengan UUID yang valid tetapi berasal dari Tenant/scope lain tetap harus ditolak.
+
+## 5. Pola pemakaian pada modul
+
+### Daftar dan pencarian
+Controller mengambil data melalui `entitiesQuery()` atau `businessUnitsQuery()`, bukan query Tenant tanpa filter scope.
+
+### Detail
+Objek dimuat melalui query scope yang sesuai, atau diperiksa melalui `requireEntity()` / `requireBusinessUnit()` sebelum data digunakan. Mengambil model global berdasarkan UUID saja tidak cukup.
+
+### Operasi tulis
+Sebelum create/update/delete, service memvalidasi seluruh objek organisasi yang menjadi induk atau target transaksi. Contoh: transaksi BU harus memverifikasi BU target berada pada scope Membership.
+
+### Export dan relasi
+Export, autocomplete, dropdown, laporan, eager-loaded relation, dan endpoint pencarian menggunakan aturan scope yang sama. Jangan mengambil data tanpa scope lalu hanya menyembunyikannya pada tampilan.
+
+### Data Entity bersama
+Modul COA dan data keuangan tingkat Entity memakai `canAccessEntityData()`. Akses ke satu BU tidak boleh membuka seluruh data Entity.
+
+## 6. Keputusan implementasi teknis
+
+1. Hindari Eloquent global scope sebagai mekanisme utama authorization karena query tersembunyi, relasi, dan proses background berpotensi memiliki perilaku berbeda.
+2. Gunakan service eksplisit dengan query builder Eloquent yang dapat diuji.
+3. Middleware permission tetap memeriksa permission tindakan; service memeriksa scope objek dan query.
+4. Policy dapat memanggil service untuk otorisasi objek jika diperlukan, tetapi aturan resolusi tidak boleh diduplikasi dalam Policy dan Controller.
+5. TenantContext tetap menjadi sumber Tenant aktif setelah middleware memvalidasi Membership.
+6. Queue/job/export di tahap berikutnya harus membawa identitas Tenant dan Membership yang tervalidasi atau konteks pelaksana yang sah; tidak boleh mengasumsikan session HTTP tersedia.
+7. Tidak menambah tabel scope baru pada baseline ini. Permission khusus tenant-wide menggunakan katalog Permission global dan relasi Role yang sudah tersedia.
+
+## 7. Catatan penting terhadap struktur saat ini
+
+- Migration sudah memiliki tabel `tenant_user_entities` dan `tenant_user_business_units`; belum ada relasi Eloquent scope pada `TenantUser`.
+- `User::hasPermission()` saat ini memeriksa permission dari Role yang terpasang pada Membership.
+- Model `Role` belum memiliki kolom atau aturan status aktif/nonaktif. Baseline saat ini memperlakukan Role yang terpasang pada Membership aktif sebagai sumber Allow-Union.
+- Controller organisasi saat ini mengambil seluruh Entity dan Business Unit Tenant. Setelah scope service diterapkan, query ini wajib diganti agar mengikuti scope Membership.
+- Middleware `tenant.permission` hanya memeriksa permission tindakan dan tidak boleh dianggap sebagai bukti akses ke semua objek organisasi.
+
+## 8. Rencana urutan implementasi
+
+1. Tambahkan relasi Entity dan Business Unit scope pada model `TenantUser`.
+2. Tambahkan permission katalog `organization.scope.tenant` melalui mekanisme seeding Permission yang sudah digunakan proyek; jangan mengubah migration fondasi hanya untuk menyisipkan data katalog.
+3. Implementasikan `OrganizationAccess` beserta query scope dan pemeriksaan objek.
+4. Tambahkan test unit/feature untuk tenant-wide, Entity inheritance, BU-only, scope kosong, lintas Tenant, dan data tingkat Entity.
+5. Integrasikan controller organisasi sebagai modul pertama.
+6. Audit semua endpoint, relasi, export, dan query modul lain sebelum menyatakan scope enforcement menyeluruh.
+
+## 9. Kriteria penerimaan
+
+- User tanpa assignment dan tanpa tenant-wide permission tidak melihat Entity/BU apa pun.
+- Assignment Entity memberi akses ke Entity dan seluruh BU turunannya.
+- BU baru di bawah Entity yang sudah ditetapkan otomatis termasuk scope.
+- Assignment BU hanya memberi akses ke BU itu.
+- Assignment BU tidak memberi akses ke COA/data tingkat Entity.
+- Tenant-wide permission memberi scope semua Entity dan BU, tetapi tetap tidak menggantikan permission tindakan.
+- UUID objek lintas Tenant atau di luar scope ditolak pada detail maupun operasi tulis.
+- Daftar, pencarian, dropdown, relasi, dan export tidak membocorkan data di luar scope.
+- Kombinasi Role mengikuti Allow-Union hanya untuk permission; scope tetap dibaca dari Membership.
+
+Belum ada perubahan kode, migration, database, maupun test sebagai bagian dari rancangan teknis ini.
