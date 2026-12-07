@@ -480,3 +480,36 @@ Modul COA dan data keuangan tingkat Entity memakai `canAccessEntityData()`. Akse
 - Kombinasi Role mengikuti Allow-Union hanya untuk permission; scope tetap dibaca dari Membership.
 
 Belum ada perubahan kode, migration, database, maupun test sebagai bagian dari rancangan teknis ini.
+
+
+## Catatan Implementasi Authorization Scope — Tahap Fondasi
+
+- **Tanggal:** 2026-12-07
+- **Branch:** `main`
+- **Status:** Fondasi service dan test telah ditambahkan; validasi eksekusi belum dilakukan.
+
+### Perubahan yang dibuat
+
+1. Model `TenantUser` memiliki relasi ke Entity dan Business Unit melalui tabel scope yang sudah tersedia.
+2. Relasi Role, Entity, dan Business Unit membatasi pivot menggunakan `tenant_id` Membership.
+3. Service `App\\Support\\Authorization\\OrganizationAccess` ditambahkan untuk:
+   - mengambil Membership aktif pada TenantContext;
+   - memeriksa permission khusus `organization.scope.tenant`;
+   - menyediakan query Entity dan Business Unit yang sudah dibatasi scope;
+   - memeriksa akses Entity, Business Unit, dan data tingkat Entity;
+   - menyediakan guard `requireEntity()` dan `requireBusinessUnit()` yang menolak objek di luar scope.
+4. `DatabaseSeeder` menambahkan katalog permission `organization.scope.tenant`.
+5. Feature test ditambahkan untuk scope kosong, pewarisan Entity, assignment BU saja, tenant-wide access, dan isolasi lintas Tenant.
+
+### Batas tahap ini
+
+- Controller organisasi belum diintegrasikan ke service. Query daftar organisasi yang ada belum boleh dianggap sudah scope-safe.
+- Modul lain, export, pencarian, relasi, queue, dan background job belum diaudit atau diintegrasikan.
+- Belum ada migration baru atau perubahan skema database.
+- Tidak ada migration yang dijalankan.
+- Test belum dijalankan pada runner proyek; hasil lulus/gagal belum dapat dinyatakan.
+- Role belum memiliki atribut aktif/nonaktif tersendiri; permission dihitung dari Role yang terpasang pada Membership aktif sesuai struktur saat ini.
+
+### Gerbang sebelum integrasi
+
+Jalankan `php artisan test` dengan konfigurasi SQLite in-memory. Jika ada kegagalan, perbaiki sebelum mengintegrasikan service ke controller. Setelah test lolos, lanjutkan integrasi modul organisasi dan test HTTP untuk detail serta operasi tulis.
