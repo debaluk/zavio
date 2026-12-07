@@ -36,6 +36,9 @@ class JournalEntry extends Model
         });
     }
 
+    public function reversalRecord() { return $this->hasOne(JournalReversal::class, 'original_journal_id'); }
+    public function reversalOf() { return $this->hasOne(JournalReversal::class, 'reversal_journal_id'); }
+
     public function period() { return $this->belongsTo(AccountingPeriod::class, 'period_id'); }
     public function lines() { return $this->hasMany(JournalLine::class); }
     public function entity() { return $this->belongsTo(Entity::class); }
