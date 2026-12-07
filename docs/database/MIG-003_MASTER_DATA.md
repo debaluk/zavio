@@ -3,7 +3,7 @@
 - **Tanggal:** 2026-12-07
 - **Migration:** `2026_12_07_000003_create_master_data_tables.php`
 - **Branch:** `main`
-- **Status:** Source committed; belum dijalankan pada database.
+- **Status:** Percobaan pertama pada PostgreSQL gagal saat membuat self-referencing FK kategori; source sudah diperbaiki, menunggu pull dan eksekusi ulang.
 - **Specification:** `STAGE_2_MASTER_DATA_v1.0.md`
 
 ## Tabel baru
@@ -56,3 +56,9 @@ Seeder:
 ## Rollback
 
 Menghapus delapan tabel baru dalam urutan terbalik. Tidak menghapus atau mengubah tabel foundation maupun Organization Configuration.
+
+## Catatan validasi PostgreSQL — 2026-12-07
+
+Percobaan migrasi pertama berhasil menjalankan MIG-002, tetapi MIG-003 gagal ketika PostgreSQL membuat foreign key `item_categories(tenant_id, parent_id)` ke `item_categories(tenant_id, id)`. Penyebabnya, unique constraint `(tenant_id, id)` dideklarasikan setelah foreign key. PostgreSQL memerlukan unique key tujuan sudah tersedia terlebih dahulu.
+
+Perbaikan source memindahkan deklarasi unique `(tenant_id, id)` dan `(tenant_id, code)` sebelum self-referencing foreign key. Relasi tenant dan aturan cascade kategori tetap sama. Setelah pull, verifikasi status migration dan keberadaan tabel sebelum mengulang `php artisan migrate`.
