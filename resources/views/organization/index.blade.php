@@ -10,7 +10,7 @@
     <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-6">
         <h2 class="font-semibold">Identitas organisasi</h2>
         <p class="mt-1 text-sm text-slate-500">Logo organisasi digunakan sebagai identitas umum dan kop laporan konsolidasi.</p>
-        <form method="POST" action="{{ route('organization.tenant.update') }}" enctype="multipart/form-data" class="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+        <form method="POST" action="{{ route('app.organization.tenant.update') }}" enctype="multipart/form-data" class="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
             @csrf
             @method('PATCH')
             <div>
@@ -31,7 +31,7 @@
         <section class="rounded-2xl border border-slate-200 bg-white p-6">
             <h2 class="font-semibold">Tambah Entity</h2>
             <p class="mt-1 text-sm text-slate-500">Daftarkan badan hukum/perusahaan di organisasi ini.</p>
-            <form method="POST" action="{{ route('organization.entities.store') }}" enctype="multipart/form-data" class="mt-5 space-y-3">
+            <form method="POST" action="{{ route('app.organization.entities.store') }}" enctype="multipart/form-data" class="mt-5 space-y-3">
                 @csrf
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div><label class="mb-1 block text-sm font-medium">Kode Entity</label><input name="code" required maxlength="30" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="PT-SURYA"></div>
@@ -48,7 +48,7 @@
         <section class="rounded-2xl border border-slate-200 bg-white p-6">
             <h2 class="font-semibold">Tambah Business Unit</h2>
             <p class="mt-1 text-sm text-slate-500">Setiap unit berada di bawah satu Entity dan memiliki satu jenis bisnis utama.</p>
-            <form method="POST" action="{{ route('organization.business-units.store') }}" enctype="multipart/form-data" class="mt-5 space-y-3">
+            <form method="POST" action="{{ route('app.organization.business-units.store') }}" enctype="multipart/form-data" class="mt-5 space-y-3">
                 @csrf
                 <div><label class="mb-1 block text-sm font-medium">Entity</label><select name="entity_id" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"><option value="">Pilih Entity</option>@foreach($entities as $entity)<option value="{{ $entity->id }}">{{ $entity->code }} — {{ $entity->name }}</option>@endforeach</select></div>
                 <div><label class="mb-1 block text-sm font-medium">Jenis bisnis</label><select name="business_type_id" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"><option value="">Pilih jenis bisnis</option>@foreach($businessTypes as $type)<option value="{{ $type->id }}">{{ $type->name }}</option>@endforeach</select></div>
