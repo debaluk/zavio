@@ -19,4 +19,10 @@ class Tenant extends Model
 
     public function memberships() { return $this->hasMany(TenantUser::class); }
     public function entities() { return $this->hasMany(Entity::class); }
+    public function itemCategories() { return $this->hasMany(ItemCategory::class); }
+    public function items() { return $this->hasMany(Item::class); }
+    public function customers() { return $this->hasMany(Customer::class); }
+    public function suppliers() { return $this->hasMany(Supplier::class); }
+    public function paymentMethods() { return $this->hasMany(PaymentMethod::class); }
+    public function taxCodes() { return $this->hasMany(TaxCode::class); }
 }
