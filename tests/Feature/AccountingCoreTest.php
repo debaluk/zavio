@@ -15,6 +15,8 @@ use App\Services\Accounting\JournalPostingService;
 use App\Services\Accounting\JournalReversalService;
 use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Tests\TestCase;
@@ -136,6 +138,94 @@ class AccountingCoreTest extends TestCase
 
         $this->expectException(LogicException::class);
         app(JournalPostingService::class)->post($entry, $user);
+    }
+
+    public function test_journal_header_cannot_be_deleted_while_lines_exist(): void
+    {
+        [$tenant, $entity, $period, $user] = $this->makeAccountingContext();
+        [$debitAccount, $creditAccount] = $this->makeAccounts($tenant, $entity);
+        $entry = $this->makeJournal($tenant, $entity, $period, $user, $debitAccount, $creditAccount);
+
+        $this->expectException(QueryException::class);
+
+        DB::table('journal_entries')->where('id', $entry->id)->delete();
+    }
+
+    public function test_accounting_period_cannot_be_deleted_while_balance_cache_exists(): void
+    {
+        [$tenant, $entity, $period] = $this->makeAccountingContext();
+        [$account] = $this->makeAccounts($tenant, $entity);
+
+        DB::table('account_period_balances')->insert([
+            'id' => (string) Str::uuid(),
+            'tenant_id' => $tenant->id,
+            'entity_id' => $entity->id,
+            'period_id' => $period->id,
+            'account_id' => $account->id,
+            'opening_debit' => '0.00',
+            'opening_credit' => '0.00',
+            'movement_debit' => '0.00',
+            'movement_credit' => '0.00',
+            'closing_debit' => '0.00',
+            'closing_credit' => '0.00',
+        ]);
+
+        $this->expectException(QueryException::class);
+
+        DB::table('accounting_periods')->where('id', $period->id)->delete();
+    }
+
+    public function test_account_cannot_be_deleted_while_group_mapping_exists(): void
+    {
+        [$tenant, $entity] = $this->makeAccountingContext();
+        [$account] = $this->makeAccounts($tenant, $entity);
+        $groupAccountId = (string) Str::uuid();
+        $mappingId = (string) Str::uuid();
+
+        DB::table('group_accounts')->insert([
+            'id' => $groupAccountId,
+            'tenant_id' => $tenant->id,
+            'code' => 'GROUP-100',
+            'name' => 'Group Cash',
+            'account_type' => 'asset',
+            'normal_balance' => 'debit',
+            'is_active' => true,
+        ]);
+
+        DB::table('group_account_mappings')->insert([
+            'id' => $mappingId,
+            'tenant_id' => $tenant->id,
+            'entity_id' => $entity->id,
+            'account_id' => $account->id,
+            'group_account_id' => $groupAccountId,
+            'effective_from' => '2027-01-01',
+        ]);
+
+        $this->expectException(QueryException::class);
+
+        DB::table('accounts')->where('id', $account->id)->delete();
+    }
+
+    public function test_journal_cannot_be_deleted_while_reversal_relationship_exists(): void
+    {
+        [$tenant, $entity, $period, $user] = $this->makeAccountingContext();
+        $this->grantEntityScope($tenant, $entity, $user);
+        [$debitAccount, $creditAccount] = $this->makeAccounts($tenant, $entity);
+        $entry = $this->makeJournal($tenant, $entity, $period, $user, $debitAccount, $creditAccount);
+        $posted = app(JournalPostingService::class)->post($entry, $user);
+
+        app(JournalReversalService::class)->reverse(
+            $posted,
+            $period,
+            'GJ-2027-REV-0001',
+            '2027-01-20',
+            'Koreksi jurnal',
+            $user
+        );
+
+        $this->expectException(QueryException::class);
+
+        DB::table('journal_entries')->where('id', $posted->id)->delete();
     }
 
     private function makeAccountingContext(): array
