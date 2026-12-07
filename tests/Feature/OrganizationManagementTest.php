@@ -70,7 +70,7 @@ class OrganizationManagementTest extends TestCase
         $this->assertDatabaseMissing('business_units', ['code' => 'UNIT-X']);
     }
 
-    private function grantOrganizationPermissions(User $user, Tenant $tenant): void
+    private function grantOrganizationPermissions(User $user, Tenant $tenant): Role
     {
         $membership = TenantUser::create([
             'tenant_id' => $tenant->id,
@@ -97,6 +97,41 @@ class OrganizationManagementTest extends TestCase
         ]);
 
         $role->permissions()->attach([$viewPermission->id, $managePermission->id]);
+
+        $tenantScopePermission = Permission::firstOrCreate(
+            ['key' => 'organization.scope.tenant'],
+            ['name' => 'Akses seluruh organisasi dalam Tenant', 'module' => 'organization']
+        );
+        $role->permissions()->attach($tenantScopePermission->id);
         $membership->roles()->attach($role->id, ['tenant_id' => $tenant->id]);
+
+        return $role;
+    }
+
+    public function test_business_unit_creation_requires_access_to_target_entity(): void
+    {
+        $user = User::factory()->create();
+        $tenant = Tenant::create(['name' => 'Tenant Scope', 'slug' => 'tenant-scope', 'status' => 'active']);
+        $role = $this->grantOrganizationPermissions($user, $tenant);
+        $membership = TenantUser::where('tenant_id', $tenant->id)->where('user_id', $user->id)->firstOrFail();
+
+        $assignedEntity = Entity::create(['tenant_id' => $tenant->id, 'code' => 'ENTITY-A', 'name' => 'Entity A']);
+        $otherEntity = Entity::create(['tenant_id' => $tenant->id, 'code' => 'ENTITY-B', 'name' => 'Entity B']);
+        $membership->entities()->attach($assignedEntity->id, ['tenant_id' => $tenant->id]);
+
+        $tenantWidePermission = Permission::where('key', 'organization.scope.tenant')->firstOrFail();
+        $role->permissions()->detach($tenantWidePermission->id);
+
+        $type = BusinessType::create(['code' => 'SERVICE', 'name' => 'Jasa', 'is_active' => true]);
+
+        $this->actingAs($user)->withSession(['active_tenant_id' => $tenant->id])
+            ->post('/app/organisasi/business-units', [
+                'entity_id' => $otherEntity->id,
+                'business_type_id' => $type->id,
+                'code' => 'UNIT-B',
+                'name' => 'Unit B',
+            ])->assertNotFound();
+
+        $this->assertDatabaseMissing('business_units', ['code' => 'UNIT-B']);
     }
 }
