@@ -180,7 +180,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'parent_id'])
                 ->references(['tenant_id', 'id'])->on('group_accounts')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->unique(['tenant_id', 'code']);
             $table->unique(['tenant_id', 'id']);
