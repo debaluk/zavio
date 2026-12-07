@@ -274,3 +274,31 @@ Mendokumentasikan desain layanan pusat `OrganizationAccess` untuk menegakkan Def
 **Referensi**
 - AUDIT.md — Rancangan Teknis Authorization Scope Service.
 - Tidak ada perubahan kode, migration, database, atau test.
+
+
+---
+
+### LOG-011 — Fondasi Organization Access Service
+
+- **Tanggal:** 2026-12-07
+- **Versi:** 0.1.9
+- **Area:** Authorization, Organization Scope, Tenant Isolation
+- **Jenis:** Feature / Test / Documentation
+- **Branch:** `main`
+- **Status:** Implemented in source; execution validation pending.
+
+**Perubahan**
+1. Menambahkan relasi Entity dan Business Unit pada model `TenantUser`, dengan pembatasan pivot `tenant_id`.
+2. Menambahkan `App\\Support\\Authorization\\OrganizationAccess` untuk resolusi tenant-wide, Entity scope, BU scope, validasi objek, dan query terfilter.
+3. Menambahkan permission katalog `organization.scope.tenant` pada `DatabaseSeeder`.
+4. Menambahkan `OrganizationAccessTest` untuk aturan Default-Deny, Entity inheritance, BU-only, tenant-wide, dan lintas Tenant.
+5. Memperbarui AUDIT.md dengan batas implementasi dan gerbang validasi.
+
+**Validasi**
+- Test belum dijalankan; tidak ada klaim test lulus.
+- Tidak ada migration baru atau eksekusi migration.
+- Database tidak diubah.
+- Controller organisasi belum diintegrasikan; enforcement menyeluruh belum tercapai.
+
+**Referensi**
+- AUDIT.md — Catatan Implementasi Authorization Scope — Tahap Fondasi.
