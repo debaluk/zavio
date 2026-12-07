@@ -23,3 +23,11 @@ jobs:
         run: composer install --no-interaction --prefer-dist
       - name: Run Laravel tests
         run: php artisan test
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Build frontend assets
+        run: npm run build
