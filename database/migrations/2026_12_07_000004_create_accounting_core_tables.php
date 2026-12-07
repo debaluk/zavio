@@ -114,7 +114,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id', 'journal_entry_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('journal_entries')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'account_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('accounts')
                 ->restrictOnDelete();
@@ -139,10 +139,10 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id', 'original_journal_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('journal_entries')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'reversal_journal_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('journal_entries')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->unique('original_journal_id');
             $table->unique('reversal_journal_id');
@@ -166,7 +166,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id', 'period_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('accounting_periods')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
             $table->foreign(['tenant_id', 'entity_id', 'account_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('accounts')
                 ->restrictOnDelete();
@@ -206,7 +206,7 @@ return new class extends Migration
 
             $table->foreign(['tenant_id', 'entity_id', 'account_id'])
                 ->references(['tenant_id', 'entity_id', 'id'])->on('accounts')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
             $table->foreign(['tenant_id', 'group_account_id'])
                 ->references(['tenant_id', 'id'])->on('group_accounts')
                 ->restrictOnDelete();
