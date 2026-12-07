@@ -70,6 +70,12 @@ final class DocumentNumberGenerator
 
         preg_match_all('/\\{([^}]+)\\}/', $profile->format_pattern, $matches);
         $supportedTokens = ['YYYY', 'MM', 'TYPE', 'ENTITY', 'BU', 'SEQ'];
+        if (! in_array('SEQ', $matches[1], true)) {
+            throw new InvalidArgumentException('Format nomor wajib memuat token {SEQ}.');
+        }
+        if (in_array('BU', $matches[1], true) && ! $profile->include_business_unit) {
+            throw new InvalidArgumentException('Token {BU} memerlukan opsi include_business_unit.');
+        }
         foreach ($matches[1] as $token) {
             if (! in_array($token, $supportedTokens, true)) {
                 throw new InvalidArgumentException('Format nomor mengandung token yang tidak didukung: '.$token);
