@@ -85,6 +85,7 @@ final class JournalPostingService
                 ->where('is_active', true)
                 ->where('is_postable', true)
                 ->lockForUpdate()
+                ->get(['id'])
                 ->count();
 
             if ($validAccounts !== $accountIds->count()) {
