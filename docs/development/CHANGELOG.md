@@ -376,3 +376,30 @@ Memperbaiki escaping backslash yang tidak valid pada namespace dan import statem
 - Migration: `2026_12_07_000001_create_zavio_foundation_tables` — Batch 1, Ran.
 - Testing: `php artisan test` — 17 tests passed, 48 assertions (dijalankan pengguna pada development server).
 - Tidak ada perubahan kode aplikasi atau skema database pada entri ini.
+
+
+---
+
+### LOG-016 — Database Blueprint ZAVIO v1.0
+
+- **Tanggal:** 2026-12-07
+- **Area:** Database Architecture
+- **Jenis:** Added / Architecture Documentation
+- **Branch:** `main`
+- **Status:** Blueprint drafted; schema migrations not created or executed.
+
+**Ringkasan**
+Mendokumentasikan target database ZAVIO per domain, membedakan 19 tabel fondasi yang sudah tersedia dari tabel target yang belum dibuat.
+
+**Cakupan**
+- Platform Control Plane dan database registry.
+- Organization, fiscal period, numbering, dan metadata logo.
+- Master data, sales, purchasing, inventory, finance, accounting/journal engine, AR/AP, audit, attachment, dan period closing.
+- Batas Tenant/Entity/Business Unit/Warehouse, relasi inti, constraint, indeks minimum, serta urutan migration.
+- Daftar keputusan yang masih terbuka dan tidak boleh diasumsikan.
+
+**Referensi**
+- Blueprint: `docs/database/DATABASE_BLUEPRINT_v1.0.md`.
+- Migration: tidak ada.
+- Database: tidak diubah.
+- Git branch: `main`.
