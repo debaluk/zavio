@@ -16,12 +16,13 @@ class TenantUser extends Model
 
     public function tenant() { return $this->belongsTo(Tenant::class); }
     public function user() { return $this->belongsTo(User::class); }
-    public function roles() { return $this->belongsToMany(Role::class, 'tenant_user_roles')->withPivot('tenant_id'); }
+    public function roles() { return $this->belongsToMany(Role::class, 'tenant_user_roles')->withPivot('tenant_id')->wherePivot('tenant_id', $this->tenant_id); }
 
     public function entities()
     {
         return $this->belongsToMany(Entity::class, 'tenant_user_entities', 'tenant_user_id', 'entity_id')
-            ->withPivot('tenant_id');
+            ->withPivot('tenant_id')
+            ->wherePivot('tenant_id', $this->tenant_id);
     }
 
     public function businessUnits()
