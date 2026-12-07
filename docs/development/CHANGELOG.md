@@ -507,3 +507,27 @@ Workflow CI pada commit sebelumnya menemukan PHP parse error di `OrganizationMan
 - Specification: `docs/database/STAGE_2_MASTER_DATA_v1.0.md`.
 - Migration note: `docs/database/MIG-003_MASTER_DATA.md`.
 - Audit: AUD-006.
+
+
+---
+
+### LOG-021 — Penguatan Constraint Master Data PostgreSQL
+
+- **Tanggal:** 2026-12-07
+- **Area:** Master Data / Database Integrity
+- **Jenis:** Fixed / Database Constraint
+- **Branch:** `main`
+- **Status:** Source committed; PostgreSQL validation pending.
+
+**Perubahan**
+Menambahkan PostgreSQL CHECK constraint untuk membatasi:
+- item category dan item type: inventory / service / non_stock;
+- payment method type: cash / bank / transfer / card / other;
+- tax type: VAT / withholding / other;
+- decimal places UOM: 0 sampai 6;
+- conversion factor harus positif;
+- tax rate 0 sampai 100;
+- effective_to tidak boleh sebelum effective_from.
+
+**Catatan**
+Constraint database spesifik PostgreSQL ditambahkan saat migration berjalan pada PostgreSQL. SQLite in-memory tetap digunakan untuk feature test, sehingga seluruh constraint PostgreSQL wajib diuji pada PostgreSQL test database sebelum release.
