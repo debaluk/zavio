@@ -19,6 +19,9 @@ class Account extends Model
         return ['is_postable' => 'boolean', 'is_active' => 'boolean'];
     }
 
+    public function mappings() { return $this->hasMany(AccountMapping::class); }
+    public function groupMappings() { return $this->hasMany(GroupAccountMapping::class); }
+
     public function entity() { return $this->belongsTo(Entity::class); }
     public function parent() { return $this->belongsTo(self::class, 'parent_id'); }
     public function children() { return $this->hasMany(self::class, 'parent_id'); }
