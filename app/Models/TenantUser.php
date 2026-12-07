@@ -16,5 +16,5 @@ class TenantUser extends Model
 
     public function tenant() { return $this->belongsTo(Tenant::class); }
     public function user() { return $this->belongsTo(User::class); }
-    public function roles() { return $this->belongsToMany(Role::class, 'tenant_user_roles'); }
+    public function roles() { return $this->belongsToMany(Role::class, 'tenant_user_roles')->withPivot('tenant_id'); }
 }
