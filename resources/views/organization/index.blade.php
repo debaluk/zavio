@@ -84,4 +84,54 @@
             @endforelse
         </div>
     </section>
-@endsection
+
+    @if($canManageOrganization)
+        <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="font-semibold">Tambah Pengguna Unit</h2>
+            <p class="mt-1 text-sm text-slate-500">Satu akun pengguna hanya dapat ditetapkan ke satu Unit dalam Tenant ini.</p>
+            <form method="POST" action="{{ route('app.organization.users.store') }}" class="mt-5 grid gap-4 md:grid-cols-2">
+                @csrf
+                <div><label class="mb-1 block text-sm font-medium">Nama</label><input name="name" value="{{ old('name') }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div>
+                <div><label class="mb-1 block text-sm font-medium">Email login</label><input type="email" name="email" value="{{ old('email') }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div>
+                <div><label class="mb-1 block text-sm font-medium">Password awal (min. 12 karakter)</label><input type="password" name="password" required minlength="12" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium">Unit</label>
+                    <select name="business_unit_id" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                        <option value="">Pilih Unit</option>
+                        @foreach($businessUnits as $unit)<option value="{{ $unit->id }}" @selected(old('business_unit_id') === $unit->id)>{{ $unit->code }} — {{ $unit->name }}</option>@endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium">Role</label>
+                    <select name="role_id" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                        <option value="">Pilih Role</option>
+                        @foreach($roles as $role)<option value="{{ $role->id }}" @selected(old('role_id') === $role->id)>{{ $role->name }}</option>@endforeach
+                    </select>
+                    @if($roles->isEmpty())<p class="mt-1 text-xs text-amber-700">Buat role terlebih dahulu sebelum menambahkan pengguna.</p>@endif
+                </div>
+                <div class="flex items-end"><button @disabled($businessUnits->isEmpty() || $roles->isEmpty()) class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40">Buat Pengguna</button></div>
+            </form>
+        </section>
+
+        <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="font-semibold">Pengguna dan Unit</h2>
+            <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead><tr class="border-b text-slate-500"><th class="py-2 pr-4 font-medium">Nama</th><th class="py-2 pr-4 font-medium">Email</th><th class="py-2 pr-4 font-medium">Unit</th><th class="py-2 font-medium">Status</th></tr></thead>
+                    <tbody>
+                        @forelse($memberships as $membership)
+                            <tr class="border-b last:border-0">
+                                <td class="py-3 pr-4 font-medium">{{ $membership->user->name }}</td>
+                                <td class="py-3 pr-4">{{ $membership->user->email }}</td>
+                                <td class="py-3 pr-4">{{ $membership->businessUnit?->name ?? 'Admin Tenant' }}</td>
+                                <td class="py-3">{{ $membership->is_active ? 'Aktif' : 'Nonaktif' }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" class="py-4 text-slate-500">Belum ada pengguna.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
+\n@endsection
