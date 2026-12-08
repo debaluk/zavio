@@ -16,19 +16,22 @@ return new class extends Migration
             $table->index(['tenant_id', 'business_unit_id']);
         });
 
-        // Pindahkan hanya membership yang memang sudah memiliki tepat satu Unit.
-        // Assignment multi-Unit tidak dipilih secara otomatis.
-        DB::statement(<<<'SQL'
-            UPDATE tenant_user AS tu
-            SET business_unit_id = scoped.business_unit_id
-            FROM (
-                SELECT tenant_user_id, MIN(business_unit_id::text)::uuid AS business_unit_id
-                FROM tenant_user_business_units
-                GROUP BY tenant_user_id
-                HAVING COUNT(*) = 1
-            ) AS scoped
-            WHERE tu.id = scoped.tenant_user_id
-        SQL);
+        // Hanya pindahkan membership yang tepat memiliki satu Unit.
+        // Implementasi PHP ini kompatibel dengan SQLite (test) dan PostgreSQL (production).
+        $assignments = DB::table('tenant_user_business_units')
+            ->select(['tenant_user_id', 'business_unit_id'])
+            ->get()
+            ->groupBy('tenant_user_id');
+
+        foreach ($assignments as $tenantUserId => $units) {
+            if ($units->count() !== 1) {
+                continue;
+            }
+
+            DB::table('tenant_user')
+                ->where('id', $tenantUserId)
+                ->update(['business_unit_id' => $units->first()->business_unit_id]);
+        }
     }
 
     public function down(): void
