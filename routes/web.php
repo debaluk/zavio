@@ -13,6 +13,8 @@ Route::get('/', fn () => auth()->check()
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
+    Route::get('/control/login', [AuthenticatedSessionController::class, 'createPlatform'])->name('platform.login');
+    Route::post('/control/login', [AuthenticatedSessionController::class, 'storePlatform'])->name('platform.login.store');
 });
 
 Route::middleware(['auth', 'user.active'])->group(function () {
