@@ -64,15 +64,23 @@ class TenantManagementController extends Controller
                 'is_active' => true,
             ]);
 
-            // Membership awal dibuat aktif agar Admin Tenant dapat masuk ke workspace.
-            DB::table('tenant_user')->insert([
-                'id' => (string) Str::uuid(),
+            // Membership dan role awal dibuat agar Admin Tenant langsung dapat mengelola workspace.
+            $membership = TenantUser::create([
                 'tenant_id' => $tenant->id,
                 'user_id' => $admin->id,
                 'is_active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
+
+            $role = Role::create([
+                'tenant_id' => $tenant->id,
+                'name' => 'Administrator Tenant',
+                'key' => 'tenant-admin',
+                'description' => 'Administrator utama organisasi',
+                'is_system' => true,
+            ]);
+
+            $role->permissions()->sync(Permission::query()->pluck('id')->all());
+            $membership->roles()->sync([$role->id => ['tenant_id' => $tenant->id]]);
         });
 
         return redirect()->route('platform.tenants.index')
