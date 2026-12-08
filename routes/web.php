@@ -38,6 +38,8 @@ Route::middleware(['auth', 'user.active'])->group(function () {
                 ->middleware('tenant.permission:organization.manage')->name('tenant.update');
             Route::post('/business-units', [OrganizationController::class, 'storeBusinessUnit'])
                 ->middleware('tenant.permission:organization.manage')->name('business-units.store');
+            Route::post('/users', [OrganizationController::class, 'storeUser'])
+                ->middleware('tenant.permission:users.manage')->name('users.store');
         });
     });
 });
