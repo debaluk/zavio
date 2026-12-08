@@ -36,8 +36,6 @@ Route::middleware(['auth', 'user.active'])->group(function () {
             Route::get('/', [OrganizationController::class, 'index'])->name('index');
             Route::patch('/tenant', [OrganizationController::class, 'updateTenant'])
                 ->middleware('tenant.permission:organization.manage')->name('tenant.update');
-            Route::post('/entities', [OrganizationController::class, 'storeEntity'])
-                ->middleware('tenant.permission:organization.manage')->name('entities.store');
             Route::post('/business-units', [OrganizationController::class, 'storeBusinessUnit'])
                 ->middleware('tenant.permission:organization.manage')->name('business-units.store');
         });
