@@ -102,7 +102,7 @@
                     </select>
                 </div>
                 <div class="flex items-end"><p class="text-sm text-slate-600">Role otomatis: <strong>User Tenant</strong></p></div>
-                <div class="flex items-end"><button @disabled($businessUnits->isEmpty() || $roles->isEmpty()) class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40">Buat Pengguna</button></div>
+                <div class="flex items-end"><button @disabled($businessUnits->isEmpty()) class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40">Buat Pengguna</button></div>
             </form>
         </section>
 
