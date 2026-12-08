@@ -65,6 +65,10 @@ class OrganizationController extends Controller
             'password.min' => 'Password minimal 12 karakter.',
         ]);
 
+        $selectedRole = Role::where('tenant_id', $tenant->id)->findOrFail($data['role_id']);
+        abort_if($selectedRole->permissions()->where('key', 'organization.scope.tenant')->exists(), 422,
+            'Role Admin Tenant tidak boleh diberikan kepada pengguna Unit.');
+
         DB::transaction(function () use ($tenant, $data) {
             $user = User::create([
                 'name' => $data['name'],
