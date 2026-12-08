@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\Platform\TenantManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check()
@@ -21,12 +22,15 @@ Route::middleware(['auth', 'user.active'])->group(function () {
 
     Route::prefix('platform')->name('platform.')->middleware('platform.admin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'platform'])->name('dashboard');
+        Route::get('/tenants', [TenantManagementController::class, 'index'])->name('tenants.index');
+        Route::post('/tenants', [TenantManagementController::class, 'store'])->name('tenants.store');
+        Route::patch('/tenants/{tenant}/status', [TenantManagementController::class, 'updateStatus'])->name('tenants.status');
     });
 
     Route::prefix('app')->name('app.')->middleware('tenant.context')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'app'])->name('dashboard');
 
-        Route::prefix('organisasi')->name('organization.')->middleware('tenant.permission:organization.view')->group(function () {
+        Route::prefix('/organisasi')->name('organization.')->middleware('tenant.permission:organization.view')->group(function () {
             Route::get('/', [OrganizationController::class, 'index'])->name('index');
             Route::patch('/tenant', [OrganizationController::class, 'updateTenant'])
                 ->middleware('tenant.permission:organization.manage')->name('tenant.update');
