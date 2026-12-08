@@ -24,6 +24,8 @@ class OrganizationController extends Controller
                 ->with('businessType')->withCount('memberships')->orderBy('name')->get(),
             'businessTypes' => BusinessType::where('is_active', true)->orderBy('name')->get(),
             'canManageOrganization' => $access->hasTenantWideAccess($request->user()),
+            'memberships' => $tenant->memberships()->with(['user', 'businessUnit'])->orderBy('created_at')->get(),
+            'roles' => Role::where('tenant_id', $tenant->id)->orderBy('name')->get(),
         ]);
     }
 
@@ -45,6 +47,42 @@ class OrganizationController extends Controller
         $tenant->save();
         if ($oldLogo) Storage::disk('public')->delete($oldLogo);
         return back()->with('status', 'Identitas organisasi berhasil diperbarui.');
+    }
+
+
+    public function storeUser(Request $request, TenantContext $context, OrganizationAccess $access)
+    {
+        abort_unless($access->hasTenantWideAccess($request->user()), 403);
+        $tenant = $context->tenant();
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'password' => ['required', 'string', 'min:12', 'max:255'],
+            'business_unit_id' => ['required', 'uuid', Rule::exists('business_units', 'id')->where('tenant_id', $tenant->id)],
+            'role_id' => ['required', 'uuid', Rule::exists('roles', 'id')->where('tenant_id', $tenant->id)],
+        ], [
+            'email.unique' => 'Email sudah digunakan. Setiap akun harus memakai email yang belum terdaftar.',
+            'password.min' => 'Password minimal 12 karakter.',
+        ]);
+
+        DB::transaction(function () use ($tenant, $data) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => $data['password'],
+                'is_platform_admin' => false,
+                'is_active' => true,
+            ]);
+            $membership = TenantUser::create([
+                'tenant_id' => $tenant->id,
+                'user_id' => $user->id,
+                'business_unit_id' => $data['business_unit_id'],
+                'is_active' => true,
+            ]);
+            $membership->roles()->sync([$data['role_id'] => ['tenant_id' => $tenant->id]]);
+        });
+
+        return back()->with('status', 'Pengguna Unit berhasil dibuat.');
     }
 
     public function storeBusinessUnit(Request $request, TenantContext $context, OrganizationAccess $access)
