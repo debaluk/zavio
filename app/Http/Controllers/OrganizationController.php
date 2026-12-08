@@ -62,17 +62,20 @@ class OrganizationController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'min:12', 'max:255'],
             'business_unit_id' => ['required', 'uuid', Rule::exists('business_units', 'id')->where('tenant_id', $tenant->id)],
-            'role_id' => ['required', 'uuid', Rule::exists('roles', 'id')->where('tenant_id', $tenant->id)],
         ], [
             'email.unique' => 'Email sudah digunakan. Setiap akun harus memakai email yang belum terdaftar.',
             'password.min' => 'Password minimal 12 karakter.',
         ]);
 
-        $selectedRole = Role::where('tenant_id', $tenant->id)->findOrFail($data['role_id']);
-        abort_if($selectedRole->permissions()->where('key', 'organization.scope.tenant')->exists(), 422,
-            'Role Admin Tenant tidak boleh diberikan kepada pengguna Unit.');
-
         DB::transaction(function () use ($tenant, $data) {
+            $role = Role::firstOrCreate(
+                ['tenant_id' => $tenant->id, 'key' => 'user-tenant'],
+                ['name' => 'User Tenant', 'description' => 'Akses pengguna operasional pada satu Unit', 'is_system' => true]
+            );
+            $restrictedPermissions = ['organization.scope.tenant', 'organization.manage', 'users.manage', 'roles.manage'];
+            $role->permissions()->sync(
+                \App\Models\Permission::query()->whereNotIn('key', $restrictedPermissions)->pluck('id')->all()
+            );
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
@@ -86,7 +89,7 @@ class OrganizationController extends Controller
                 'business_unit_id' => $data['business_unit_id'],
                 'is_active' => true,
             ]);
-            $membership->roles()->sync([$data['role_id'] => ['tenant_id' => $tenant->id]]);
+            $membership->roles()->sync([$role->id => ['tenant_id' => $tenant->id]]);
         });
 
         return back()->with('status', 'Pengguna Unit berhasil dibuat.');
