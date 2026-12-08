@@ -84,6 +84,18 @@ class TenantManagementController extends Controller
 
             $role->permissions()->sync(Permission::query()->pluck('id')->all());
             $membership->roles()->sync([$role->id => ['tenant_id' => $tenant->id]]);
+
+            $userRole = Role::create([
+                'tenant_id' => $tenant->id,
+                'name' => 'User Tenant',
+                'key' => 'user-tenant',
+                'description' => 'Akses pengguna operasional pada satu Unit',
+                'is_system' => true,
+            ]);
+            $restrictedPermissions = ['organization.scope.tenant', 'organization.manage', 'users.manage', 'roles.manage'];
+            $userRole->permissions()->sync(
+                Permission::query()->whereNotIn('key', $restrictedPermissions)->pluck('id')->all()
+            );
         });
 
         return redirect()->route('platform.tenants.index')
