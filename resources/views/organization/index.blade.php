@@ -101,14 +101,7 @@
                         @foreach($businessUnits as $unit)<option value="{{ $unit->id }}" @selected(old('business_unit_id') === $unit->id)>{{ $unit->code }} — {{ $unit->name }}</option>@endforeach
                     </select>
                 </div>
-                <div>
-                    <label class="mb-1 block text-sm font-medium">Role</label>
-                    <select name="role_id" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
-                        <option value="">Pilih Role</option>
-                        @foreach($roles as $role)<option value="{{ $role->id }}" @selected(old('role_id') === $role->id)>{{ $role->name }}</option>@endforeach
-                    </select>
-                    @if($roles->isEmpty())<p class="mt-1 text-xs text-amber-700">Buat role terlebih dahulu sebelum menambahkan pengguna.</p>@endif
-                </div>
+                <div class="flex items-end"><p class="text-sm text-slate-600">Role otomatis: <strong>User Tenant</strong></p></div>
                 <div class="flex items-end"><button @disabled($businessUnits->isEmpty() || $roles->isEmpty()) class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40">Buat Pengguna</button></div>
             </form>
         </section>
