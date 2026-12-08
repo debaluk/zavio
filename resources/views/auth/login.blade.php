@@ -29,6 +29,7 @@
             <button class="w-full rounded-xl bg-slate-900 px-4 py-3 font-semibold text-white hover:bg-slate-700">Masuk</button>
         </form>
         <p class="mt-6 text-center text-xs text-slate-500">Akses dilindungi dan dicatat oleh ZAVIO.</p>
+        <p class="mt-3 text-center text-xs text-slate-500"><a href="{{ route('platform.login') }}" class="hover:text-white">Login pengelola platform</a></p>
     </div>
 </body>
 </html>
